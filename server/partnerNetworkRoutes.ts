@@ -8,7 +8,7 @@ import {
   MAX_KYC_BYTES,
   sanitizeCsvCell,
   verifyMagicBytes,
-} from '../src/lib/orderWorkflow.ts';
+} from '../packages/contracts/orderWorkflow.ts';
 import {
   DEFAULT_PILOT_CONFIG,
   MOCK_PILOT_PARTNERS,
@@ -20,8 +20,8 @@ import {
   haversineDistanceKm,
   rankEligiblePartnersForOrder,
   validateNetworkTransition,
-} from '../src/lib/partnerNetworkEngine.ts';
-import type { PlateFormatId } from '../src/types/order.ts';
+} from '../packages/contracts/partnerNetworkEngine.ts';
+import type { PlateFormatId } from '../packages/contracts/types/order.ts';
 import type {
   CommissionLedgerEntry,
   DispatchOfferRecord,
@@ -34,7 +34,7 @@ import type {
   PartnerServiceFlag,
   PartnerStatus,
   PilotRolloutConfig,
-} from '../src/types/partnerNetwork.ts';
+} from '../packages/contracts/types/partnerNetwork.ts';
 
 interface NetworkCredential {
   userId: string;

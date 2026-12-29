@@ -7,18 +7,7 @@ const frontendRoot = path.join(root, 'src');
 const apiRoot = path.join(root, 'server');
 const contractsRoot = path.join(root, 'packages', 'contracts');
 
-const legacyApiImports = new Set([
-  'src/lib/carteGriseWorkflow.ts',
-  'src/lib/orderWorkflow.ts',
-  'src/lib/partnerNetworkEngine.ts',
-  'src/lib/placesService.ts',
-  'src/lib/pricingEngine.ts',
-  'src/types/adminPlatform.ts',
-  'src/types/carteGrise.ts',
-  'src/types/order.ts',
-  'src/types/partnerNetwork.ts',
-  'src/types/workshopListing.ts',
-]);
+const legacyApiImports = new Set();
 
 const sourceExtensions = new Set(['.ts', '.tsx', '.js', '.jsx', '.mts', '.cts']);
 const violations = [];
@@ -104,5 +93,5 @@ if (violations.length > 0) {
   for (const violation of violations) console.error(`- ${violation}`);
   process.exitCode = 1;
 } else {
-  console.log('Architecture boundaries passed (legacy API imports remain allowlisted).');
+  console.log('Architecture boundaries passed (zero legacy API-to-frontend imports).');
 }

@@ -31,12 +31,12 @@ import {
   exportOrdersToCsv,
   validateOrderTransition,
   verifyMagicBytes,
-} from '../src/lib/orderWorkflow.ts';
+} from '../packages/contracts/orderWorkflow.ts';
 import {
   DEFAULT_EXTENDED_PRICING,
   calculateAuthoritativePriceSnapshot,
   exportPricingHistoryToCsv,
-} from '../src/lib/pricingEngine.ts';
+} from '../packages/contracts/pricingEngine.ts';
 import type {
   AdminAccountRecord,
   AdminRole,
@@ -46,7 +46,7 @@ import type {
   PricingAuditEntry,
   ServerAuditEntry,
   ServerOrderRecord,
-} from '../src/types/adminPlatform.ts';
+} from '../packages/contracts/types/adminPlatform.ts';
 
 interface StoredCredential {
   accountId: string;

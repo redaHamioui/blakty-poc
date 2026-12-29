@@ -5,25 +5,25 @@ import {
   computePartnerQuote,
   getPartnerAvailability,
   haversineDistanceKm,
-} from '../src/lib/partnerNetworkEngine.ts';
+} from '../packages/contracts/partnerNetworkEngine.ts';
 import {
   DEFAULT_DISCOVERY_CITY,
   DISCOVERY_CITY_CENTERS,
   SEED_PILOT_WORKSHOPS,
   buildGoogleDirectionsUrl,
-} from '../src/lib/placesService.ts';
-import type { PlateFormatId } from '../src/types/order.ts';
+} from '../packages/contracts/placesService.ts';
+import type { PlateFormatId } from '../packages/contracts/types/order.ts';
 import type {
   GeoPoint,
   PartnerRecord,
   PartnerServiceFlag,
-} from '../src/types/partnerNetwork.ts';
+} from '../packages/contracts/types/partnerNetwork.ts';
 import type {
   ActivePartnerWorkshopListing,
   PublicWorkshopListing,
   WorkshopListing,
   WorkshopSearchResponse,
-} from '../src/types/workshopListing.ts';
+} from '../packages/contracts/types/workshopListing.ts';
 
 interface GooglePlacesNewPlace {
   id?: string;
