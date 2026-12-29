@@ -1,0 +1,8 @@
+{
+  "name": "Remix Remix Remix Remix BLAKTY — Identité Visuelle \u0026 Design System",
+  "description": "Système de design officiel, spécifications vectorielles SVG et guide de style interactif pour BLAKTY (blakty.ma / blakty.com), plaques d\u0027immatriculation homologuées Arrêté n° 640.26 / NARSA.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

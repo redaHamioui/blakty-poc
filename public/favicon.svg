@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="BLAKTY">
+  <title>BLAKTY</title>
+  <style>
+    .bk-fav-bg { fill: #7A1F2B; }
+    .bk-fav-stripe { fill: #A68446; }
+    .bk-fav-glyph { fill: #F8F4EC; }
+    @media (prefers-color-scheme: dark) {
+      .bk-fav-bg { fill: #8B2432; }
+    }
+  </style>
+  <rect class="bk-fav-bg" x="2" y="2" width="60" height="60" rx="14" />
+  <rect class="bk-fav-stripe" x="10" y="14" width="4.5" height="36" rx="2.25" />
+  <text class="bk-fav-glyph" x="38" y="46.5" text-anchor="middle" font-family="'Plus Jakarta Sans', Inter, system-ui, sans-serif" font-weight="800" font-size="41">B</text>
+</svg>

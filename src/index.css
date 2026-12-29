@@ -1,0 +1,207 @@
+@import "@fontsource/plus-jakarta-sans/400.css";
+@import "@fontsource/plus-jakarta-sans/500.css";
+@import "@fontsource/plus-jakarta-sans/600.css";
+@import "@fontsource/plus-jakarta-sans/700.css";
+@import "@fontsource/plus-jakarta-sans/800.css";
+@import "@fontsource/cairo/600.css";
+@import "@fontsource/cairo/700.css";
+@import "@fontsource/cairo/800.css";
+@import "@fontsource/cairo/900.css";
+@import "@fontsource/jetbrains-mono/400.css";
+@import "@fontsource/jetbrains-mono/500.css";
+@import "@fontsource/jetbrains-mono/600.css";
+@import "@fontsource/barlow-condensed/600.css";
+@import "@fontsource/barlow-condensed/700.css";
+@import "@fontsource/barlow-condensed/800.css";
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  /* Palette Identité Orientale & Marocaine BLAKTY v3 — ZÉRO BLEU */
+  --color-burgundy: #7A1F2B;
+  --color-burgundy-dark: #5E1620;
+  --color-terracotta: #A85334;
+  --color-terracotta-dark: #8A4228;
+  --color-terracotta-deep: #7A351E;
+  --color-terracotta-pale: #E8B29A;
+  --color-brass: #A68446;
+  --color-brass-text: #7E622E;
+  --color-brass-deep: #664A1D;
+  --color-brass-pale: #DEC79D;
+  --color-ivory: #F8F4EC;
+  --color-ivory-rose: #F4E6E8;
+  --color-ivory-sage: #E7EFEA;
+  --color-sand: #EFE8DA;
+  --color-sand-border: #DDD2BC;
+  --color-sand-strong: #C9B99C;
+  --color-sand-soft: #CFC3B5;
+  --color-charcoal: #231E1B;
+  --color-charcoal-soft: #3D342E;
+  --color-stone: #5A4F48;
+  --color-walnut: #1E1714;
+  --color-walnut-surface: #2A201B;
+  --color-walnut-border: #43332A;
+  --color-olive: #3B5B40;
+  --color-olive-dark: #2C4630;
+  --color-olive-deep: #193B2D;
+  --color-olive-light: #9AC09F;
+  --color-alert-soft: #FCA5A5;
+  --color-plate-red: #A61E24;
+  --color-plate-red-dark: #85161B;
+
+  /* Familles typographiques */
+  --font-sans: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
+  --font-plate: "DIN 1451 Engschrift", "FE-Schrift", "Barlow Condensed", "Arial Narrow", sans-serif;
+  --font-arabic-plate: "Cairo", "Noto Sans Arabic", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  /* Tokens sémantiques BLAKTY v3 — Oriental & Institutionnel (NO BLUE) */
+  --bk-burgundy: var(--color-burgundy);
+  --bk-burgundy-hover: var(--color-burgundy-dark);
+  --bk-terracotta: var(--color-terracotta);
+  --bk-terracotta-hover: var(--color-terracotta-dark);
+  --bk-brass: var(--color-brass);
+  --bk-brass-text: var(--color-brass-text);
+  --bk-ivory: var(--color-ivory);
+  --bk-sand: var(--color-sand);
+  --bk-border: var(--color-sand-border);
+  --bk-charcoal: var(--color-charcoal);
+  --bk-stone: var(--color-stone);
+  --bk-walnut: var(--color-walnut);
+  --bk-walnut-surface: var(--color-walnut-surface);
+  --bk-olive: var(--color-olive);
+  color-scheme: light;
+}
+
+.dark {
+  --bk-border: var(--color-walnut-border);
+  color-scheme: dark;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 4.5rem;
+  font-family: var(--font-sans);
+  overflow-x: clip;
+}
+
+body {
+  background-color: var(--bk-ivory);
+  color: var(--bk-charcoal);
+  overflow-x: clip;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--color-burgundy);
+}
+
+/* Mobile-first (MOB-FORM-01): évite le zoom automatique iOS Safari au focus (< 16px) */
+@media (max-width: 639px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="hidden"]),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+.dark body {
+  background-color: var(--bk-walnut);
+  color: var(--bk-ivory);
+}
+
+@layer utilities {
+  .focus-ring {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass focus-visible:ring-offset-2 focus-visible:ring-offset-ivory dark:focus-visible:ring-offset-walnut;
+  }
+}
+
+.font-plate {
+  font-family: var(--font-plate);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.font-arabic-plate {
+  font-family: var(--font-arabic-plate);
+}
+
+.font-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Grille technique d'architecte aux traits laiton brossé */
+.bg-drafting-grid {
+  background-image:
+    linear-gradient(to right, rgba(166, 132, 70, 0.14) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(166, 132, 70, 0.14) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.dark .bg-drafting-grid {
+  background-image:
+    linear-gradient(to right, rgba(166, 132, 70, 0.1) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(166, 132, 70, 0.1) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Fond document papier officiel / Carte Grise */
+.bg-archival-doc {
+  background-color: var(--color-sand);
+  background-image:
+    radial-gradient(rgba(126, 98, 46, 0.09) 0.75px, transparent 0.75px),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.45) 0%, rgba(221, 210, 188, 0.3) 100%);
+  background-size: 16px 16px, 100% 100%;
+}
+
+/* Surface blanche rétroréfléchissante de plaque (Arrêté 640.26) */
+.plate-reflective-surface {
+  background:
+    radial-gradient(circle at 20% 0%, rgba(255, 255, 255, 0.98) 0%, rgba(248, 244, 236, 0.94) 60%, rgba(232, 224, 210, 0.92) 100%);
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.95),
+    inset 0 -3px 6px rgba(35, 30, 27, 0.1),
+    0 14px 30px -12px rgba(35, 30, 27, 0.22);
+}
+
+.code-scroll::-webkit-scrollbar {
+  height: 6px;
+  width: 6px;
+}
+.code-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.code-scroll::-webkit-scrollbar-thumb {
+  background: rgba(166, 132, 70, 0.45);
+  border-radius: 9999px;
+}
+
+@keyframes plate-stamp {
+  0% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+  35% {
+    transform: scale(0.986);
+    filter: brightness(0.96);
+  }
+  100% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+}
+
+.animate-plate-stamp {
+  animation: plate-stamp 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

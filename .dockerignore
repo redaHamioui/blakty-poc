@@ -1,0 +1,14 @@
+node_modules
+dist
+dist-server
+.blakty-data
+.env
+.env.*
+!.env.example
+.git
+.gitignore
+docs
+tests
+*.log
+npm-debug.log*
+.DS_Store
