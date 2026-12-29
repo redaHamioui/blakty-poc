@@ -6,6 +6,7 @@ import cors from "cors";
 import express, { type Express, type NextFunction, type Request, type Response } from "express";
 import { rateLimit } from "express-rate-limit";
 import helmet from "helmet";
+import { appErrorHandler } from "../errors.ts";
 import { logger } from "../security.ts";
 import type { AdminRole } from "../../packages/contracts/types/adminPlatform.ts";
 import type { StoreContext } from "../services/storeService.ts";
@@ -187,21 +188,4 @@ export function configureSecurityMiddleware(app: Express, isProd: boolean) {
 
 }
 
-export function errorHandlerMiddleware(
-  err: Error & { status?: number; type?: string },
-  req: AuthRequest,
-  res: Response,
-  _next: NextFunction
-) {
-    if (err?.type === 'entity.too.large') {
-      res.status(413).json({ error: 'Charge utile trop volumineuse.' });
-      return;
-    }
-    const status = typeof err?.status === 'number' && err.status >= 400 && err.status < 600 ? err.status : 500;
-    logger.error({ requestId: req.requestId, status, err: err?.message }, 'unhandled_error');
-    const isProd = process.env.NODE_ENV === 'production';
-    res.status(status).json({
-      error: isProd && status >= 500 ? 'Erreur interne du serveur.' : err?.message || 'Erreur serveur.',
-      requestId: req.requestId,
-    });
-}
+export const errorHandlerMiddleware = appErrorHandler;
