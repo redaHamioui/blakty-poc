@@ -4,7 +4,7 @@
 
 - Branche `dev`; base technique auditée : `1cdb4dd6da7fa6472ed5d653cc975bd50b08be79` (`#11` OpenAPI 3.1 et Swagger local).
 - Commits clés : `cb22959` (run CI vert avec tests/build), `bea9ca5` (checkout CI approuvé; son run est `action_required`), `f8f2212` (frontières #10), `1cdb4dd` (OpenAPI #11).
-- Au dernier contrôle local de cette base : `npm run lint`, `npm test` (**71 tests**) et `npm run build` passent.
+- Au dernier contrôle local de cette base : `npm run lint`, `npm test` (**78 tests**) et `npm run build` passent.
 - Run CI HEAD `52608199347` : `action_required`, aucun job exécuté; validation/reprise manuelle requise dans l’UI GitHub. Le workflow n’a pas été modifié dans la passe de documentation.
 - Aucune donnée réelle PII/KYC ni aucun accès NARSA autorisé ne doit être utilisé.
 
