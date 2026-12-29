@@ -28,8 +28,36 @@
 | [`docs/ops/CLOUDFLARE_PREP.md`](docs/ops/CLOUDFLARE_PREP.md) | Architecture cible Cloudflare, secrets, CORS, rollback et checklist |
 | [`docs/business/THREE_ENGINES_AND_GUARDRAILS.md`](docs/business/THREE_ENGINES_AND_GUARDRAILS.md) | Structuration Blakty Commerce, Business et Services et garde-fous NARSA/CNDP/catalogue |
 | [`docs/architecture/API_FRONTEND_BOUNDARIES.md`](docs/architecture/API_FRONTEND_BOUNDARIES.md) | Ownership et règles de dépendance entre frontend, API et contrats |
+| [`docs/LOCAL_DEV_HANDOFF.md`](docs/LOCAL_DEV_HANDOFF.md) | Reprise locale, état validé de `dev` et ordre des prochains travaux |
 
 Prior AI Studio working reports and screenshots also remain under [`docs/quality/`](docs/quality/).
+
+---
+
+## From POC (Google AI Studio) to MVP
+
+BLAKTY started as a rapid prototype built with vibe coding in Google AI Studio. The POC is now being refactored incrementally toward a maintainable MVP foundation; it is still **not production-ready**.
+
+- API/frontend ownership is documented and guarded through `packages/contracts` and `npm run check:boundaries`.
+- OpenAPI 3.1 documents all **68 backend method/path operations**; `npm run check:openapi` checks route parity, references, and standard error responses. Swagger UI is local-only and disabled in production.
+- NARSA is not accessed without authorization. CNDP / Loi n° 09-08 obligations and regulatory references still require formal validation; do not use real customer PII/KYC.
+- Verified at technical baseline `1cdb4dd`: **71 tests pass** and the frontend/server build succeeds.
+
+Run the local review checks:
+
+```bash
+npm run lint
+npm run check:boundaries
+npm run check:openapi
+npm test
+npm run build
+```
+
+## Architecture API agnostique (options gratuites)
+
+Keep the API contract independent of the runtime. Cloudflare Workers Free is a candidate for lightweight edge routes; its Free plan has a **10 ms CPU limit per invocation** (`TODO_VERIFY` against current plan docs before choosing it). The current Express server uses Node filesystem APIs and is not directly deployable to Workers.
+
+For heavier Node workloads such as PDF/CSV processing, evaluate a Node/container runtime such as Render Free, or Fly.io only after confirming current free/trial eligibility (`TODO_VERIFY`). Pairing a runtime with managed PostgreSQL free tiers such as Neon Free or Supabase Free is another candidate. These runtimes avoid the Workers-specific 10 ms CPU cap, but have their own CPU, sleep, storage, quota, and retention limits; free-plan availability and suitability for private KYC must be verified before adoption. No provider or production deployment is selected by this POC.
 
 ---
 
@@ -145,7 +173,7 @@ Prior AI Studio working reports and screenshots also remain under [`docs/quality
 | `npm run build:server` | `esbuild server.ts --bundle --platform=node --format=esm --packages=external --outfile=dist-server/server.js` | Bundles Express server for production Node runtime |
 | `npm run build` | `vite build && npm run build:server` | Builds frontend (`dist/`) and backend (`dist-server/server.js`) |
 | `npm run start` | `node dist-server/server.js` | Production entrypoint (requires prior `npm run build`) |
-| `npm run lint` | boundary check + `tsc --noEmit` | Architecture boundaries and TypeScript check |
+| `npm run lint` | boundaries + OpenAPI check + `tsc --noEmit` | Architecture, HTTP route coverage, and TypeScript checks |
 | `npm run check:boundaries` | `node scripts/check-architecture-boundaries.mjs` | API/frontend/contracts import guard |
 | `npm run check:openapi` | `node scripts/check-openapi.mjs` | Validates OpenAPI 3.1 references and exact method/path coverage against `server/**` |
 | `npm test` | `tsx --test tests/*.test.ts` | Unit and Express HTTP integration tests |
