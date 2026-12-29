@@ -1,0 +1,117 @@
+# Legacy Documentation Archive Index
+
+Historical sprint logs, quality reports, UI remediation logs, and screenshots removed in Phase 2.
+
+- `docs/sprints/ROADMAP.md` | `a85f7f4` | BLAKTY — Feuille de Route Sprints (`ROADMAP` — Phases 0 → 6).
+- `docs/sprints/S0-02.md` | `a85f7f4` | S0-02 — `AUD-07` : Échappement HTML de la facture téléchargeable.
+- `docs/sprints/S0-03.md` | `a85f7f4` | S0-03 — `AUD-11` : Suppression repli `orders`, lookup en lecture seule, gate OTP démo.
+- `docs/sprints/S0-04.md` | `a85f7f4` | S0-04 — `AUD-14` : `kycRequired` imposé côté serveur.
+- `docs/sprints/S0-05.md` | `a85f7f4` | S0-05 — `AUD-13` : Immuabilité post-`VERIFIED` & `orderId` ignoré sur `/review`.
+- `docs/sprints/S0-06.md` | `a85f7f4` | S0-06 — `AUD-16` : Durcissement anti-SSRF webhooks.
+- `docs/sprints/S0-07.md` | `a85f7f4` | S0-07 — `AUD-20` : Génération cryptographique des IDs commande.
+- `docs/sprints/S0-08.md` | `a85f7f4` | S0-08 — `AUD-27` : Nettoyage code mort & artefacts Studio.
+- `docs/sprints/S0-09.md` | `a85f7f4` | S0-09 — `AUD-02` : Build serveur `dist-server` & Dockerfile multi-stage.
+- `docs/sprints/S0-10.md` | `a85f7f4` | S0-10 — `AUD-03` : `SESSION_SECRET` fail-fast & documentation `.env.example`.
+- `docs/sprints/S0-11.md` | `a85f7f4` | S0-11 — `AUD-04 + 05 + 06 + 09` : Durcissement Authentification & ADR JWT.
+- `docs/sprints/S0-12.md` | `a85f7f4` | S0-12 — `AUD-08` : Durcissement HTTP (`helmet`, `cors`, `rateLimit`, limite JSON).
+- `docs/sprints/S0-13.md` | `a85f7f4` | S0-13 — `AUD-12 + 17 + 18` : Lockout PIN, révocation admin KYC, clé Maps serveur stricte.
+- `docs/sprints/S0-14.md` | `a85f7f4` | S0-14 — `AUD-21 + 22` : Observabilité `pino`, probes santé, arrêt gracieux & cache LRU.
+- `docs/sprints/S0-15.md` | `a85f7f4` | S0-15 — `AUD-10` (partiel) : Source unique `RETENTION_KYC_DAYS` (`TODO_LEGAL`).
+- `docs/quality/ACCESSIBILITY_AND_USABILITY_AUDIT.md` | `a85f7f4` | BLAKTY — Audit d’accessibilité et d’utilisabilité.
+- `docs/quality/ACCESSORY_CATALOGUE_AUDIT.md` | `a85f7f4` | BLAKTY — Audit du Catalogue Accessoires.
+- `docs/quality/AUDIT_BASELINE.md` | `a85f7f4` | BLAKTY — Baseline d’Audit (`AUDIT_BASELINE`).
+- `docs/quality/BROWSER_ACCEPTANCE_REPORT.md` | `a85f7f4` | BROWSER_ACCEPTANCE_REPORT.
+- `docs/quality/BUG_REGISTER.md` | `a85f7f4` | BLAKTY — Registre des Anomalies (`BUG_REGISTER`).
+- `docs/quality/CUSTOMER_JOURNEY_SIMPLIFICATION.md` | `a85f7f4` | BLAKTY — Simplification du parcours client.
+- `docs/quality/END_TO_END_TEST_REPORT.md` | `a85f7f4` | BLAKTY — Rapport de Tests End-to-End & Unitaires.
+- `docs/quality/EXPRESS_ORDERING_AND_PRIVACY_CNDP.md` | `a85f7f4` | BLAKTY — Commande Express (Carte Grise) & Conformité CNDP (Loi n° 09-08).
+- `docs/quality/FINAL_PRODUCT_ACCEPTANCE.md` | `a85f7f4` | FINAL_PRODUCT_ACCEPTANCE.
+- `docs/quality/FINAL_VISUAL_ACCEPTANCE.md` | `a85f7f4` | BLAKTY — Rapport final d’acceptation visuelle et tests.
+- `docs/quality/FULL_APPLICATION_VISUAL_REGRESSION.md` | `a85f7f4` | FULL_APPLICATION_VISUAL_REGRESSION.
+- `docs/quality/MAP_CONFIGURATOR_END_TO_END_TESTS.md` | `a85f7f4` | MAP_CONFIGURATOR_END_TO_END_TESTS.
+- `docs/quality/MAP_DUPLICATION_ROOT_CAUSE.md` | `a85f7f4` | MAP_DUPLICATION_ROOT_CAUSE.
+- `docs/quality/MOROCCAN_PAYMENT_PROVIDERS_AUDIT.md` | `a85f7f4` | BLAKTY — Audit & Architecture Paiement (Maroc).
+- `docs/quality/MOROCCAN_PLATE_TECHNICAL_SPEC.md` | `a85f7f4` | BLAKTY — Spécification Technique Plaques Marocaines.
+- `docs/quality/MOROCCO_MAP_DATA_VALIDATION.md` | `a85f7f4` | BLAKTY — Validation des Données Cartographiques du Maroc.
+- `docs/quality/MOROCCO_MAP_VISUAL_VALIDATION.md` | `a85f7f4` | MOROCCO_MAP_VISUAL_VALIDATION.
+- `docs/quality/PLATE_REFERENCE_VALIDATION.md` | `a85f7f4` | BLAKTY — Validation par rapport aux Références Marocaines.
+- `docs/quality/PRODUCT_COMPLETION_AUDIT.md` | `a85f7f4` | BLAKTY — Product Completion Audit.
+- `docs/quality/PRODUCT_SIMPLIFICATION_AUDIT.md` | `a85f7f4` | BLAKTY — Audit de simplification produit.
+- `docs/quality/QUALITY_RECOVERY_REPORT.md` | `a85f7f4` | BLAKTY — Rapport de Récupération Qualité (`QUALITY_RECOVERY_REPORT`).
+- `docs/quality/REGION_CODE_VISIBILITY_AUDIT.md` | `a85f7f4` | REGION_CODE_VISIBILITY_AUDIT.
+- `docs/quality/REGION_PREFECTURE_CODE_MAPPING.md` | `a85f7f4` | BLAKTY — Matrice de Mapping Région → Préfecture/Province → Code.
+- `docs/quality/REGRESSION_TEST_REPORT.md` | `a85f7f4` | BLAKTY — Rapport de Tests de Régression.
+- `docs/quality/REGULATORY_SOURCE_REGISTER.md` | `a85f7f4` | BLAKTY — Registre des sources réglementaires.
+- `docs/quality/RESPONSIVE_TEST_REPORT.md` | `a85f7f4` | BLAKTY — Rapport de Tests Responsive (10 Viewports).
+- `docs/quality/screenshots/01_home_desktop.png` | `a85f7f4` | Historical UI/QA screenshot.
+- `docs/quality/screenshots/02_home_mobile.png` | `a85f7f4` | Historical UI/QA screenshot.
+- `docs/quality/screenshots/03_configurator_desktop.png` | `a85f7f4` | Historical UI/QA screenshot.
+- `docs/quality/screenshots/04_configurator_mobile.png` | `a85f7f4` | Historical UI/QA screenshot.
+- `docs/quality/screenshots/05_map_before_selection.png` | `a85f7f4` | Historical UI/QA screenshot.
+- `docs/quality/screenshots/06_map_after_region_click.png` | `a85f7f4` | Historical UI/QA screenshot.
+- `docs/quality/screenshots/07_prefecture_selection.png` | `a85f7f4` | Historical UI/QA screenshot.
+- `docs/quality/screenshots/08_visible_registration_code.png` | `a85f7f4` | Historical UI/QA screenshot.
+- `docs/quality/screenshots/09_plate_preview_after_selection.png` | `a85f7f4` | Historical UI/QA screenshot.
+- `docs/quality/screenshots/10_express_document_upload.png` | `a85f7f4` | Historical UI/QA screenshot.
+- `docs/quality/screenshots/11_payment_selection.png` | `a85f7f4` | Historical UI/QA screenshot.
+- `docs/quality/screenshots/12_cart_drawer.png` | `a85f7f4` | Historical UI/QA screenshot.
+- `docs/quality/screenshots/13_footer_desktop.png` | `a85f7f4` | Historical UI/QA screenshot.
+- `docs/quality/screenshots/14_footer_mobile.png` | `a85f7f4` | Historical UI/QA screenshot.
+- `docs/quality/screenshots/15_admin_orders.png` | `a85f7f4` | Historical UI/QA screenshot.
+- `docs/quality/screenshots/16_admin_payments.png` | `a85f7f4` | Historical UI/QA screenshot.
+- `docs/quality/screenshots/admin_01_auth_1440.png` | `a85f7f4` | Historical UI/QA screenshot.
+- `docs/quality/screenshots/admin_02_pricing_1440.png` | `a85f7f4` | Historical UI/QA screenshot.
+- `docs/quality/screenshots/admin_03_orders_kyc_1440.png` | `a85f7f4` | Historical UI/QA screenshot.
+- `docs/quality/screenshots/admin_04_orders_mobile_390.png` | `a85f7f4` | Historical UI/QA screenshot.
+- `docs/quality/screenshots/discover_01_desktop_1440.png` | `a85f7f4` | Historical UI/QA screenshot.
+- `docs/quality/screenshots/discover_02_mobile_390_list.png` | `a85f7f4` | Historical UI/QA screenshot.
+- `docs/quality/screenshots/discover_03_rtl_1440.png` | `a85f7f4` | Historical UI/QA screenshot.
+- `docs/quality/screenshots/discover_04_mobile_390_map.png` | `a85f7f4` | Historical UI/QA screenshot.
+- `docs/quality/screenshots/partner_01_map_3modes_1440.png` | `a85f7f4` | Historical UI/QA screenshot.
+- `docs/quality/screenshots/partner_02_graveur_mobile_390.png` | `a85f7f4` | Historical UI/QA screenshot.
+- `docs/quality/screenshots/v2_01_homepage_simplified.png` | `a85f7f4` | Historical UI/QA screenshot.
+- `docs/quality/screenshots/v2_02_stepper_vehicle_upload.png` | `a85f7f4` | Historical UI/QA screenshot.
+- `docs/quality/screenshots/v2_03_stepper_vehicle_completed.png` | `a85f7f4` | Historical UI/QA screenshot.
+- `docs/quality/screenshots/v2_04_eligibility_not_required.png` | `a85f7f4` | Historical UI/QA screenshot.
+- `docs/quality/screenshots/v2_05_eligibility_required.png` | `a85f7f4` | Historical UI/QA screenshot.
+- `docs/quality/screenshots/v2_06_unified_configurator_desktop.png` | `a85f7f4` | Historical UI/QA screenshot.
+- `docs/quality/screenshots/v2_07_prefecture_code_selected.png` | `a85f7f4` | Historical UI/QA screenshot.
+- `docs/quality/screenshots/v2_08_compact_plate_summary.png` | `a85f7f4` | Historical UI/QA screenshot.
+- `docs/quality/screenshots/v2_09_unified_configurator_mobile.png` | `a85f7f4` | Historical UI/QA screenshot.
+- `docs/quality/screenshots/v2_10_checkout_step.png` | `a85f7f4` | Historical UI/QA screenshot.
+- `docs/quality/screenshots/v2_11_payment_selection.png` | `a85f7f4` | Historical UI/QA screenshot.
+- `docs/quality/screenshots/v2_12_footer_simplified.png` | `a85f7f4` | Historical UI/QA screenshot.
+- `docs/quality/screenshots/v3_01_flagship_desktop_1440.png` | `a85f7f4` | Historical UI/QA screenshot.
+- `docs/quality/screenshots/v3_02_flagship_mobile_390.png` | `a85f7f4` | Historical UI/QA screenshot.
+- `docs/quality/screenshots/v3_03_map_region_selected.png` | `a85f7f4` | Historical UI/QA screenshot.
+- `docs/quality/screenshots/v3_04_map_prefecture_code_selected.png` | `a85f7f4` | Historical UI/QA screenshot.
+- `docs/quality/screenshots/v3_05_step3_guided_journey.png` | `a85f7f4` | Historical UI/QA screenshot.
+- `docs/quality/screenshots/v3_06_step3_to_step4_transition.png` | `a85f7f4` | Historical UI/QA screenshot.
+- `docs/quality/screenshots/v3_07_flagship_step3_active_header.png` | `a85f7f4` | Historical UI/QA screenshot.
+- `docs/quality/screenshots/v4_01_hero_above_fold_1440.png` | `a85f7f4` | Historical UI/QA screenshot.
+- `docs/quality/screenshots/v4_02_hero_above_fold_1280.png` | `a85f7f4` | Historical UI/QA screenshot.
+- `docs/quality/screenshots/v4_03_hero_mobile_390.png` | `a85f7f4` | Historical UI/QA screenshot.
+- `docs/quality/screenshots/v4_04_geo_stepper_step1.png` | `a85f7f4` | Historical UI/QA screenshot.
+- `docs/quality/screenshots/v4_05_geo_stepper_step2.png` | `a85f7f4` | Historical UI/QA screenshot.
+- `docs/quality/screenshots/v4_06_geo_stepper_step3_code.png` | `a85f7f4` | Historical UI/QA screenshot.
+- `docs/quality/screenshots/v4_07_radio_eligibility_blocked.png` | `a85f7f4` | Historical UI/QA screenshot.
+- `docs/quality/screenshots/v4_08_radio_direct_order.png` | `a85f7f4` | Historical UI/QA screenshot.
+- `docs/quality/screenshots/v4_09_hero_dark_1440.png` | `a85f7f4` | Historical UI/QA screenshot.
+- `docs/quality/SECURITY_AND_PRODUCTION_BLOCKERS.md` | `a85f7f4` | BLAKTY — Sécurité et Bloqueurs de Mise en Production.
+- `docs/quality/UNIFIED_CONFIGURATOR_UX.md` | `a85f7f4` | BLAKTY — UX du configurateur unifié et carte vitrine.
+- `docs/quality/VEHICLE_ELIGIBILITY_RULES.md` | `a85f7f4` | BLAKTY — Règles d’éligibilité véhicule (v2026.12.28-v1).
+- `docs/quality/VISUAL_DESIGN_AUDIT.md` | `a85f7f4` | BLAKTY — Audit Visuel & Charte Graphique.
+- `docs/quality/VISUAL_QUALITY_AUDIT.md` | `a85f7f4` | BLAKTY — Audit de Qualité Visuelle.
+- `docs/ui/HERO_BALANCE.md` | `a85f7f4` | Sign-off — HERO-BALANCE-01.
+- `docs/ui/ONE_SHOT_REPORT.md` | `a85f7f4` | Rapport One-Shot — Remédiation UI/UX (`NOT_READY` → `READY_FOR_VISUAL_REVIEW`).
+- `docs/ui/portal-widths.md` | `a85f7f4` | Conventions de largeur des portails (`max-w-*`).
+- `docs/ui/SIGN_OFF.md` | `a85f7f4` | UI/UX Remediation Sign-Off.
+- `docs/ui/typography.md` | `a85f7f4` | Typographie — Self-hosted (`@fontsource`).
+- `docs/mobile/fix-log.md` | `a85f7f4` | Mobile-First Remediation Log (`MOBILE-ONE-SHOT-01`).
+- `.ui-audit/color-map.md` | `a85f7f4` | Color Token Map — Phase C (`D1` Euclidean RGB).
+- `.ui-audit/decisions.md` | `a85f7f4` | UI/UX Remediation Decisions Log.
+- `.ui-audit/fix-log.md` | `a85f7f4` | UI/UX Remediation Fix Log — One-Shot Phases A → I.
+- `.ui-audit/HERO-BALANCE-01-after.md` | `a85f7f4` | HERO-BALANCE-01 — Mesures APRÈS & Choix Blend.
+- `.ui-audit/HERO-BALANCE-01-before.md` | `a85f7f4` | HERO-BALANCE-01 — Mesures AVANT.
+- `.ui-audit/rtl-migration.md` | `a85f7f4` | RTL Logical Properties Migration — Phase E (`R6`).
+- `.ui-audit/touch-targets.md` | `a85f7f4` | Touch Targets Audit & Fixes — Phase F (`D4`).
