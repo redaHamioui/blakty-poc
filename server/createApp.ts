@@ -12,6 +12,7 @@ import { mountPartnerNetworkRoutes, type NetworkStore } from './partnerNetwork/r
 import { mountAdminRoutes } from './routes/admin.ts';
 import { mountAuthRoutes } from './routes/auth.ts';
 import { mountDocsRoutes } from './routes/docs.ts';
+import { mountClientErrorsRoute } from './routes/errors.ts';
 import { mountHealthRoutes } from './routes/health.ts';
 import { mountOrdersRoutes } from './routes/orders.ts';
 import { createStoreContext, type BlaktyServerOptions } from './services/storeService.ts';
@@ -34,6 +35,7 @@ export function createBlaktyApp(options: BlaktyServerOptions = {}) {
   configureSecurityMiddleware(app, ctx.isProd);
 
   mountHealthRoutes(app, ctx);
+  mountClientErrorsRoute(app);
   mountOrdersRoutes(app, ctx);
   mountAuthRoutes(app, ctx, requireAuth);
   mountAdminRoutes(app, ctx, requireAuth, requireRoles, {

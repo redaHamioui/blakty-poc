@@ -76,6 +76,15 @@ export function createAuthMiddleware(ctx: StoreContext) {
   return { requireAuth, requireRoles };
 }
 
+const metricsCounters = {
+  requestsTotal: 0,
+  errorsTotal: 0,
+};
+
+export function getHttpMetricsSnapshot() {
+  return { ...metricsCounters };
+}
+
 export function configureSecurityMiddleware(app: Express, isProd: boolean) {
   app.use((req: AuthRequest, res, next) => {
     const inboundId = typeof req.headers['x-request-id'] === 'string' ? req.headers['x-request-id'].trim() : '';
@@ -84,7 +93,11 @@ export function configureSecurityMiddleware(app: Express, isProd: boolean) {
     res.setHeader('X-Request-Id', reqId);
     const start = Date.now();
     res.on('finish', () => {
-      if (req.path === '/livez' || req.path === '/readyz') return;
+      metricsCounters.requestsTotal += 1;
+      if (res.statusCode >= 500) {
+        metricsCounters.errorsTotal += 1;
+      }
+      if (req.path === '/livez' || req.path === '/readyz' || req.path.startsWith('/health')) return;
       const isStaticOrDevModule =
         req.path.startsWith('/src/') ||
         req.path.startsWith('/node_modules/') ||
