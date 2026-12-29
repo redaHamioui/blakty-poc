@@ -3,6 +3,12 @@ import dns from 'node:dns/promises';
 import net from 'node:net';
 import { SignJWT, jwtVerify } from 'jose';
 import pino from 'pino';
+import {
+  evaluateNarsaAccessPolicy,
+  evaluateRetentionCompliance,
+} from '../packages/contracts/compliance.ts';
+
+export { evaluateNarsaAccessPolicy, evaluateRetentionCompliance };
 
 // ---- Structured Logger with PII Masking (AUD-21) ----
 export const logger = pino({

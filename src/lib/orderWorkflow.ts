@@ -5,6 +5,7 @@ import type {
   ServerOrderRecord,
 } from '../types/adminPlatform.ts';
 import type { OrderTrackingStatus } from '../types/order.ts';
+import { evaluateProductionComplianceGate } from '../../packages/contracts/compliance.ts';
 
 export const ORDER_OPS_STATUS_META: Record<
   OrderOpsStatus,
@@ -171,11 +172,17 @@ export function validateOrderTransition(
         error: 'Impossible de valider le KYC sans carte grise déposée dans le coffre privé.',
       };
     }
-    if ((nextStatus === 'awaiting_production' || nextStatus === 'in_production') && docStatus !== 'verified') {
-      return {
-        allowed: false,
-        error: 'Production bloquée : la carte grise doit d’abord être explicitement vérifiée (statut « Vérifiée »).',
-      };
+    if (nextStatus === 'awaiting_production' || nextStatus === 'in_production') {
+      const gate = evaluateProductionComplianceGate({
+        kycRequired: order.kycRequired,
+        documentStatus: docStatus,
+      });
+      if (!gate.allowed) {
+        return {
+          allowed: false,
+          error: 'Production bloquée : la carte grise doit d’abord être explicitement vérifiée (statut « Vérifiée »).',
+        };
+      }
     }
   }
   return { allowed: true };

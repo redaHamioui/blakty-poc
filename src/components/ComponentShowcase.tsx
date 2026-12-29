@@ -113,7 +113,7 @@ export function ComponentShowcase({ onNotify, onDownload }: ComponentShowcasePro
     setLoadingDemoBtn(true);
     window.setTimeout(() => {
       setLoadingDemoBtn(false);
-      onNotify('Vérification NARSA simulée avec succès');
+      onNotify('Contrôle de format local simulé avec succès');
     }, 900);
   }
 
@@ -160,7 +160,7 @@ export function ComponentShowcase({ onNotify, onDownload }: ComponentShowcasePro
               <div className="flex flex-col gap-1.5">
                 <button
                   type="button"
-                  onClick={() => onNotify('Validation NARSA confirmée')}
+                  onClick={() => onNotify('Contrôle de conformité local validé')}
                   className="h-11 px-5 text-sm font-semibold text-white bg-olive hover:bg-olive-dark active:scale-[0.99] rounded-lg transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive"
                 >
                   Conformité · Valider
@@ -197,7 +197,7 @@ export function ComponentShowcase({ onNotify, onDownload }: ComponentShowcasePro
                   className="h-11 px-5 inline-flex items-center justify-center gap-2 text-sm font-semibold text-white bg-charcoal dark:bg-brass dark:text-walnut hover:bg-charcoal-soft dark:hover:bg-sand-strong rounded-lg transition-colors"
                 >
                   {loadingDemoBtn && <Loader2 className="h-4 w-4 animate-spin" />}
-                  {loadingDemoBtn ? 'Vérification NARSA...' : 'Tester état de chargement'}
+                  {loadingDemoBtn ? 'Contrôle local...' : 'Tester état de chargement'}
                 </button>
                 <span className="text-xs text-stone dark:text-sand-soft">
                   Encre Impériale en mode clair / Laiton Zellige en mode Nuit Impériale.

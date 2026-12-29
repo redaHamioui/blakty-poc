@@ -976,6 +976,183 @@ function replaceCarteGriseFile(dossier, side, nextFile, actor, role = "customer"
   };
 }
 
+// packages/contracts/compliance.ts
+var COMPLIANCE_NON_AFFILIATION_NOTICE = "BLAKTY est un atelier priv\xE9 ind\xE9pendant et n\u2019est ni un portail officiel de la NARSA ni un service gouvernemental.";
+var KNOWN_VERIFIED_STATES = /* @__PURE__ */ new Set(["verified", "verified_public_source"]);
+var KNOWN_TODO_VERIFY_STATES = /* @__PURE__ */ new Set([
+  "unverified",
+  "partially_verified",
+  "unverified_annex_required",
+  "TODO_VERIFY",
+  "TODO_LEGAL"
+]);
+function normalizeVerificationState(rawStatus) {
+  if (typeof rawStatus !== "string") return "blocked";
+  const normalized = rawStatus.trim();
+  if (KNOWN_VERIFIED_STATES.has(normalized)) return "verified";
+  if (KNOWN_TODO_VERIFY_STATES.has(normalized)) return "TODO_VERIFY";
+  return "blocked";
+}
+function combineComplianceStates(states) {
+  if (states.length === 0) return "blocked";
+  if (states.includes("blocked")) return "blocked";
+  if (states.includes("TODO_VERIFY")) return "TODO_VERIFY";
+  return "verified";
+}
+var STANDARD_PLATE_FORMATS = /* @__PURE__ */ new Set(["car-front", "car-rear", "moto"]);
+var VALID_QUANTITY_MODES = /* @__PURE__ */ new Set(["unit", "pair", "moto"]);
+function evaluatePlateCompliance(input) {
+  const errors = [];
+  const warnings = [];
+  const rawFormat = typeof input.format === "string" ? input.format.trim() : "";
+  let formatState = "blocked";
+  if (STANDARD_PLATE_FORMATS.has(rawFormat)) {
+    formatState = "verified";
+  } else if (rawFormat === "special") {
+    formatState = "TODO_VERIFY";
+    warnings.push("Format sp\xE9cial : annexe technique \xE0 confirmer sur le Bulletin Officiel.");
+  } else {
+    formatState = "blocked";
+    errors.push(`Format de plaque non reconnu ou bloqu\xE9 : ${rawFormat || "absent"}.`);
+  }
+  let specialKindState = "verified";
+  if (rawFormat === "special") {
+    const rawKind = typeof input.specialKind === "string" ? input.specialKind.trim() : "";
+    if (rawKind === "remorque") {
+      specialKindState = "verified";
+    } else if (rawKind === "w18") {
+      specialKindState = "TODO_VERIFY";
+      warnings.push(
+        "S\xE9rie W18 : rendu graphique indicatif, annexe officielle \xE0 valider avant fabrication."
+      );
+    } else if (rawKind === "collection") {
+      specialKindState = "blocked";
+      errors.push(
+        "S\xE9rie collection noir/or bloqu\xE9e pour la fabrication : aucun texte officiel v\xE9rifi\xE9 ne l\u2019autorise sur voie publique."
+      );
+    } else {
+      specialKindState = "blocked";
+      errors.push(`Sous-type sp\xE9cial inconnu ou non autoris\xE9 : ${rawKind || "absent"}.`);
+    }
+  }
+  const rawQty = typeof input.quantityMode === "string" ? input.quantityMode.trim() : "";
+  let quantityModeState = "blocked";
+  if (!VALID_QUANTITY_MODES.has(rawQty)) {
+    quantityModeState = "blocked";
+    errors.push(`Mode de quantit\xE9 invalide : ${rawQty || "absent"}.`);
+  } else if (rawFormat === "moto" && rawQty === "pair") {
+    quantityModeState = "blocked";
+    errors.push("Le format Moto / Cyclomoteur (180\xD7200 mm) ne se commande pas en paire voiture.");
+  } else {
+    quantityModeState = "verified";
+  }
+  const rawNumber = typeof input.number === "string" ? input.number.trim() : "";
+  let numberState = "blocked";
+  if (!/^\d{1,5}$/.test(rawNumber)) {
+    numberState = "blocked";
+    errors.push("Le num\xE9ro d\u2019ordre doit contenir uniquement 1 \xE0 5 chiffres.");
+  } else {
+    const numVal = Number(rawNumber);
+    if (numVal < 1 || numVal > 99999) {
+      numberState = "blocked";
+      errors.push("Le num\xE9ro d\u2019ordre doit \xEAtre compris entre 1 et 99 999.");
+    } else {
+      numberState = "verified";
+    }
+  }
+  const letterState = normalizeVerificationState(input.letterVerificationStatus);
+  if (letterState === "blocked") {
+    errors.push("Lettre de s\xE9rie arabe absente ou non reconnue.");
+  } else if (letterState === "TODO_VERIFY") {
+    warnings.push(
+      "Correspondance lettre arabe/latine non confirm\xE9e sur l\u2019annexe PDF officielle (TODO_VERIFY)."
+    );
+  }
+  const prefectureState = normalizeVerificationState(input.prefectureVerificationStatus);
+  if (prefectureState === "blocked") {
+    errors.push("Code pr\xE9fecture/province non r\xE9f\xE9renc\xE9.");
+  } else if (prefectureState === "TODO_VERIFY") {
+    warnings.push("Code pr\xE9fecture/province marqu\xE9 [NON V\xC9RIFI\xC9 / \xC0 VALIDER] (TODO_VERIFY).");
+  }
+  const state = combineComplianceStates([
+    formatState,
+    specialKindState,
+    quantityModeState,
+    numberState,
+    letterState,
+    prefectureState
+  ]);
+  return {
+    state,
+    validForDraft: errors.length === 0,
+    productionAllowed: state === "verified" && errors.length === 0,
+    errors,
+    warnings,
+    checks: {
+      format: formatState,
+      specialKind: specialKindState,
+      quantityMode: quantityModeState,
+      number: numberState,
+      letter: letterState,
+      prefecture: prefectureState
+    }
+  };
+}
+var BLOCKED_PRODUCTION_PAYMENT_STATES = /* @__PURE__ */ new Set([
+  "failed",
+  "cancelled",
+  "expired",
+  "refunded"
+]);
+function evaluateProductionComplianceGate(input) {
+  const kycRequired = input.kycRequired !== false;
+  const docStatus = typeof input.documentStatus === "string" ? input.documentStatus : "none";
+  if (kycRequired) {
+    if (docStatus !== "verified") {
+      return {
+        state: "blocked",
+        allowed: false,
+        requiresHumanReview: true,
+        ruleId: "PRODUCTION_KYC_GATE",
+        reason: `Production bloqu\xE9e : statut documentaire \xAB ${docStatus} \xBB (v\xE9rification humaine requise).`
+      };
+    }
+  } else if (docStatus !== "not_required" && docStatus !== "verified") {
+    return {
+      state: "blocked",
+      allowed: false,
+      requiresHumanReview: true,
+      ruleId: "PRODUCTION_KYC_GATE",
+      reason: `Production bloqu\xE9e : statut documentaire \xAB ${docStatus} \xBB invalide.`
+    };
+  }
+  if (typeof input.paymentStatus === "string" && BLOCKED_PRODUCTION_PAYMENT_STATES.has(input.paymentStatus)) {
+    return {
+      state: "blocked",
+      allowed: false,
+      requiresHumanReview: true,
+      ruleId: "PRODUCTION_PAYMENT_GATE",
+      reason: `Production bloqu\xE9e : statut paiement \xAB ${input.paymentStatus} \xBB.`
+    };
+  }
+  if (input.plateComplianceState && input.plateComplianceState !== "verified") {
+    return {
+      state: input.plateComplianceState,
+      allowed: false,
+      requiresHumanReview: true,
+      ruleId: "PRODUCTION_PLATE_COMPLIANCE_GATE",
+      reason: input.plateComplianceState === "TODO_VERIFY" ? "Production bloqu\xE9e : r\xE8gle plaque en attente de v\xE9rification officielle (TODO_VERIFY)." : "Production bloqu\xE9e : configuration de plaque non conforme."
+    };
+  }
+  return {
+    state: "verified",
+    allowed: true,
+    requiresHumanReview: false,
+    ruleId: "PRODUCTION_GATE",
+    reason: "Toutes les v\xE9rifications de conformit\xE9 production sont satisfaites."
+  };
+}
+
 // src/lib/orderWorkflow.ts
 var ORDER_OPS_STATUS_META = {
   draft: {
@@ -1087,11 +1264,17 @@ function validateOrderTransition(order, nextStatus, role, note) {
         error: "Impossible de valider le KYC sans carte grise d\xE9pos\xE9e dans le coffre priv\xE9."
       };
     }
-    if ((nextStatus === "awaiting_production" || nextStatus === "in_production") && docStatus !== "verified") {
-      return {
-        allowed: false,
-        error: "Production bloqu\xE9e : la carte grise doit d\u2019abord \xEAtre explicitement v\xE9rifi\xE9e (statut \xAB V\xE9rifi\xE9e \xBB)."
-      };
+    if (nextStatus === "awaiting_production" || nextStatus === "in_production") {
+      const gate = evaluateProductionComplianceGate({
+        kycRequired: order.kycRequired,
+        documentStatus: docStatus
+      });
+      if (!gate.allowed) {
+        return {
+          allowed: false,
+          error: "Production bloqu\xE9e : la carte grise doit d\u2019abord \xEAtre explicitement v\xE9rifi\xE9e (statut \xAB V\xE9rifi\xE9e \xBB)."
+        };
+      }
     }
   }
   return { allowed: true };
@@ -4778,6 +4961,45 @@ function mountWorkshopDiscoveryRoutes({
   });
 }
 
+// server/openapiDocs.ts
+var openApiUrl = new URL("../packages/contracts/openapi.json", import.meta.url);
+function mountOpenApiDocs(app, enabled) {
+  if (!enabled) return;
+  app.get("/api-docs/openapi.json", (_req, res) => {
+    res.type("application/json").setHeader("Cache-Control", "no-store");
+    res.sendFile(openApiUrl.pathname);
+  });
+  app.get("/api-docs", (_req, res) => {
+    res.setHeader(
+      "Content-Security-Policy",
+      "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; img-src 'self' data:; connect-src 'self'"
+    );
+    res.setHeader("Cache-Control", "no-store");
+    res.type("html").send(`<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>BLAKTY API \u2014 Swagger UI (dev local)</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui.css">
+  </head>
+  <body>
+    <div id="swagger-ui"></div>
+    <script src="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui-bundle.js"></script>
+    <script>
+      window.addEventListener('load', () => {
+        window.ui = SwaggerUIBundle({
+          url: '/api-docs/openapi.json',
+          dom_id: '#swagger-ui',
+          deepLinking: true
+        });
+      });
+    </script>
+  </body>
+</html>`);
+  });
+}
+
 // src/lib/pricingEngine.ts
 var DEFAULT_EXTENDED_PRICING = {
   version: 1,
@@ -5168,7 +5390,7 @@ function defaultPlatformSettings() {
       autoArchiveAfterDelivery: true,
       cgvSummary: "Toute commande de plaque sur-mesure requiert la v\xE9rification des informations de la carte grise avant fabrication. Les commandes valid\xE9es conservent un tarif fig\xE9.",
       privacySummary: "Les justificatifs d\xE9pos\xE9s sont destin\xE9s exclusivement au contr\xF4le d\u2019immatriculation (Loi n\xB0 09-08). Aucune exposition publique ; purge planifi\xE9e selon la dur\xE9e de r\xE9tention.",
-      nonAffiliationWarning: "BLAKTY est un atelier priv\xE9 ind\xE9pendant et n\u2019est ni un portail officiel de la NARSA ni un service gouvernemental.",
+      nonAffiliationWarning: COMPLIANCE_NON_AFFILIATION_NOTICE,
       cndpReference: "Dossiers CNDP (F211 / F112 / F118) \xE0 d\xE9poser avant mise en service commerciale."
     },
     integrations: {
@@ -5529,6 +5751,7 @@ function createBlaktyApp(options = {}) {
   const app = express();
   app.disable("x-powered-by");
   app.set("trust proxy", 1);
+  mountOpenApiDocs(app, !isProd);
   app.use((req, res, next) => {
     const inboundId = typeof req.headers["x-request-id"] === "string" ? req.headers["x-request-id"].trim() : "";
     const reqId = inboundId && /^[a-zA-Z0-9._-]{4,64}$/.test(inboundId) ? inboundId : crypto4.randomUUID();
@@ -5679,6 +5902,24 @@ function createBlaktyApp(options = {}) {
         return;
       }
       const plate = body.plate ?? {};
+      const plateFormat = plate.format ?? "car-front";
+      const plateSpecialKind = plate.specialKind ?? "remorque";
+      const plateQuantityMode = plate.quantityMode ?? "pair";
+      const plateNumber = String(plate.number ?? "").replace(/\D/g, "").slice(0, 5);
+      const plateCompliance = evaluatePlateCompliance({
+        format: plateFormat,
+        specialKind: plateSpecialKind,
+        quantityMode: plateQuantityMode,
+        number: plateNumber,
+        letterVerificationStatus: "verified",
+        prefectureVerificationStatus: "verified"
+      });
+      if (!plateCompliance.validForDraft) {
+        res.status(400).json({
+          error: plateCompliance.errors[0] || "Configuration de plaque non conforme ou bloqu\xE9e."
+        });
+        return;
+      }
       const accessoryIds = Array.isArray(body.accessoryIds) ? body.accessoryIds.filter((x) => typeof x === "string") : [];
       const snapshot = calculateAuthoritativePriceSnapshot({
         pricing: store.pricing,

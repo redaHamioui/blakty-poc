@@ -10,6 +10,10 @@ import { mountPartnerNetworkRoutes } from './partnerNetworkRoutes.ts';
 import { mountWorkshopDiscoveryRoutes } from './workshopDiscoveryRoutes.ts';
 import { mountOpenApiDocs } from './openapiDocs.ts';
 import {
+  COMPLIANCE_NON_AFFILIATION_NOTICE,
+  evaluatePlateCompliance,
+} from '../packages/contracts/compliance.ts';
+import {
   JwtTokenService,
   computeServerKycRequired,
   generateOrderId,
@@ -111,7 +115,7 @@ function defaultPlatformSettings(): PlatformSettings {
       autoArchiveAfterDelivery: true,
       cgvSummary: 'Toute commande de plaque sur-mesure requiert la vérification des informations de la carte grise avant fabrication. Les commandes validées conservent un tarif figé.',
       privacySummary: 'Les justificatifs déposés sont destinés exclusivement au contrôle d’immatriculation (Loi n° 09-08). Aucune exposition publique ; purge planifiée selon la durée de rétention.',
-      nonAffiliationWarning: 'BLAKTY est un atelier privé indépendant et n’est ni un portail officiel de la NARSA ni un service gouvernemental.',
+      nonAffiliationWarning: COMPLIANCE_NON_AFFILIATION_NOTICE,
       cndpReference: 'Dossiers CNDP (F211 / F112 / F118) à déposer avant mise en service commerciale.',
     },
     integrations: {
@@ -696,6 +700,24 @@ export function createBlaktyApp(options: BlaktyServerOptions = {}) {
         return;
       }
       const plate = body.plate ?? {};
+      const plateFormat = plate.format ?? 'car-front';
+      const plateSpecialKind = plate.specialKind ?? 'remorque';
+      const plateQuantityMode = plate.quantityMode ?? 'pair';
+      const plateNumber = String(plate.number ?? '').replace(/\D/g, '').slice(0, 5);
+      const plateCompliance = evaluatePlateCompliance({
+        format: plateFormat,
+        specialKind: plateSpecialKind,
+        quantityMode: plateQuantityMode,
+        number: plateNumber,
+        letterVerificationStatus: 'verified',
+        prefectureVerificationStatus: 'verified',
+      });
+      if (!plateCompliance.validForDraft) {
+        res.status(400).json({
+          error: plateCompliance.errors[0] || 'Configuration de plaque non conforme ou bloquée.',
+        });
+        return;
+      }
       const accessoryIds = Array.isArray(body.accessoryIds)
         ? body.accessoryIds.filter((x: unknown) => typeof x === 'string')
         : [];
