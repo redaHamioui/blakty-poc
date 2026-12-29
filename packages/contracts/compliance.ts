@@ -137,7 +137,7 @@ export function evaluatePlateCompliance(input: PlateComplianceInput): PlateCompl
 
   // 1. Format check
   const rawFormat = typeof input.format === 'string' ? input.format.trim() : '';
-  let formatState: ComplianceVerificationState = 'blocked';
+  let formatState: ComplianceVerificationState;
   if (STANDARD_PLATE_FORMATS.has(rawFormat)) {
     formatState = 'verified';
   } else if (rawFormat === 'special') {
@@ -172,7 +172,7 @@ export function evaluatePlateCompliance(input: PlateComplianceInput): PlateCompl
 
   // 3. Quantity mode & category restriction
   const rawQty = typeof input.quantityMode === 'string' ? input.quantityMode.trim() : '';
-  let quantityModeState: ComplianceVerificationState = 'blocked';
+  let quantityModeState: ComplianceVerificationState;
   if (!VALID_QUANTITY_MODES.has(rawQty)) {
     quantityModeState = 'blocked';
     errors.push(`Mode de quantité invalide : ${rawQty || 'absent'}.`);
@@ -185,7 +185,7 @@ export function evaluatePlateCompliance(input: PlateComplianceInput): PlateCompl
 
   // 4. Registration number check (1..5 digits, 1..99999)
   const rawNumber = typeof input.number === 'string' ? input.number.trim() : '';
-  let numberState: ComplianceVerificationState = 'blocked';
+  let numberState: ComplianceVerificationState;
   if (!/^\d{1,5}$/.test(rawNumber)) {
     numberState = 'blocked';
     errors.push('Le numéro d’ordre doit contenir uniquement 1 à 5 chiffres.');

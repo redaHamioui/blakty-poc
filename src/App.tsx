@@ -113,7 +113,7 @@ export default function App() {
   );
   const [extraAccessoryIds, setExtraAccessoryIds] = useState<string[]>([]);
 
-  const [pricingConfig, setPricingConfig] = useState<CommercialPricingConfig>(() => {
+  const [pricingConfig, _setPricingConfig] = useState<CommercialPricingConfig>(() => {
     try {
       const saved = window.localStorage.getItem(STORAGE_KEY_PRICING);
       if (saved) {
@@ -255,13 +255,6 @@ export default function App() {
     (window as unknown as { __blaktyToast?: number }).__blaktyToast = window.setTimeout(() => {
       setToast(null);
     }, 2600);
-  }
-
-  function handleCopy(text: string, label: string) {
-    navigator.clipboard
-      .writeText(text)
-      .then(() => showToast(label))
-      .catch(() => showToast('Copie impossible sur ce navigateur'));
   }
 
   function handleDownload(content: string, filename: string, mime = 'text/plain;charset=utf-8') {

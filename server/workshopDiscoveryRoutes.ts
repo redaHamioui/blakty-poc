@@ -265,7 +265,7 @@ export function mountWorkshopDiscoveryRoutes({
       ? `${rawQuery}${cityParam !== 'All' ? ` ${cityParam}` : ' Maroc'}`
       : `plaque immatriculation graveur signalisation auto ${cityParam === 'All' ? 'Oujda' : cityParam} Maroc`;
 
-    let rawPublic: Array<Omit<PublicWorkshopListing, 'distanceKm'>> = [];
+    let rawPublic: Array<Omit<PublicWorkshopListing, 'distanceKm'>>;
     let mode: 'live' | 'fallback' = 'fallback';
     let fallbackReason: string | undefined;
     let quotaExceeded = false;

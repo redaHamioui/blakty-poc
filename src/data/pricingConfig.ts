@@ -292,7 +292,7 @@ export function getPlatePrice(
   pricing: CommercialPricingConfig,
   plate: Pick<PlateConfig, 'format' | 'quantityMode' | 'specialKind' | 'extraPairs'>
 ): number {
-  let unit = 0;
+  let unit: number;
   if (plate.quantityMode === 'moto' || plate.format === 'moto') {
     unit = getManagedPrice(pricing, 'plate-moto', 89);
   } else if (plate.format === 'special') {
