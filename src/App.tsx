@@ -32,6 +32,7 @@ import { AdminSettingsPage } from './components/admin/AdminSettingsPage';
 import { PartnerOnboardingForm } from './components/network/PartnerOnboardingForm';
 import { PartnerPortalPage } from './components/network/PartnerPortalPage';
 import { FindEngraverPage } from './components/network/FindEngraverPage';
+import { createOrder, mapOrderRecordToCreatePayload } from './lib/api/orders';
 import type { AuthUser } from './lib/adminApiClient';
 import type { NetworkAuthUser } from './lib/partnerApiClient';
 import type { WorkshopClaimPrefill } from './types/workshopListing';
@@ -334,6 +335,10 @@ export default function App() {
     setOrders((prev) => [order, ...prev]);
     setTransactions((prev) => [transaction, ...prev]);
     setCartItems([]);
+    // Additive dual-write to /api/orders; localStorage remains fallback if API fails
+    void createOrder(mapOrderRecordToCreatePayload(order)).catch((err) => {
+      console.error('Dual-write POST /api/orders failed (localStorage fallback kept):', err);
+    });
     addAuditLog({
       actor: 'Parcours Client',
       action: 'Nouvelle commande',
