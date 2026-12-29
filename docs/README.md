@@ -15,6 +15,13 @@ Index central de la documentation de référence du projet **BLAKTY** (`blakty.m
 | [`sprints/ROADMAP.md`](./sprints/ROADMAP.md) | Planification séquencée en **Phases 0 → 6** avec objectifs, livrables et critères d’acceptation | `ACTIVE` |
 | [`quality/BUG_REGISTER.md`](./quality/BUG_REGISTER.md) | Registre des anomalies (`BUG-*`, `COPY-*`, `OPEN-*`) avec colonnes `ID` / `STATUS` / `OWNER` / `DATE` | `ACTIVE` |
 
+### Transition POC -> MVP
+- [`mvp/POC_TO_MVP_GAP_ANALYSIS.md`](./mvp/POC_TO_MVP_GAP_ANALYSIS.md) — écarts vérifiés POC/MVP
+- [`mvp/MVP_SCOPE.md`](./mvp/MVP_SCOPE.md) — périmètre MVP, critères d’acceptation et KPIs
+- [`mvp/ROADMAP.md`](./mvp/ROADMAP.md) — phases M0 -> M4
+- [`ops/CLOUDFLARE_PREP.md`](./ops/CLOUDFLARE_PREP.md) — préparation Cloudflare Pages/Workers/D1/R2/KV
+- [`business/THREE_ENGINES_AND_GUARDRAILS.md`](./business/THREE_ENGINES_AND_GUARDRAILS.md) — moteurs Commerce/Business/Services et garde-fous POC (#9)
+
 ---
 
 ## 2. Cartographie des domaines (`docs/`)
