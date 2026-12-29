@@ -9,7 +9,7 @@ Rendre les dépendances visibles sans changer les endpoints, le runtime Express/
 | Zone | Propriétaire | Rôle |
 | --- | --- | --- |
 | `src/**` | Frontend | React, routes UI, composants, clients HTTP et présentation |
-| `server/**` | API | Express, auth, handlers, orchestration, accès de stockage |
+| `server/**` | API | Express, auth, handlers, orchestration, accès de stockage (`routes/`, `services/`, `middleware/`, `persistence/`, `partnerNetwork/`, `carteGrise/`, `errors.ts`) |
 | `server.ts` | Composition root POC | Monte le middleware API et Vite en dev; aucun changement de déploiement |
 | `packages/contracts/**` | Contrats transport | Types/schémas de requêtes et réponses sans logique UI ou API |
 

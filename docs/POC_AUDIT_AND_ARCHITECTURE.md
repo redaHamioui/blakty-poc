@@ -227,3 +227,10 @@ sequenceDiagram
 
 - Historical baseline reports (archived in Phase 2): [`docs/archive/`](./archive/)
 - Legacy deleted logs index: [`docs/ARCHIVE.md`](./ARCHIVE.md)
+
+## Phase 3 Changes
+
+- **Unified pricing & workflow engines:** `packages/contracts/pricingEngine.ts` and `packages/contracts/orderWorkflow.ts` are the single canonical sources of truth (`src/data/pricingConfig.ts` and `src/lib/documentWorkflow.ts` reduced to compatibility shims).
+- **Modular server architecture:** `server/createApp.ts` reduced to a thin composer (<80 LOC) delegating to `server/routes/`, `server/services/`, `server/middleware/`, `server/partnerNetwork/`, `server/carteGrise/`, and `server/errors.ts` (`AppError` + `appErrorHandler`).
+- **Persistence abstraction:** Added `server/persistence/` (`types.ts`, `jsonFileAdapter.ts`, `index.ts`) wrapping JSON store and async vault I/O behind repository interfaces.
+- **Storefront API client & dual-write:** Added `src/lib/api/client.ts` and `src/lib/api/orders.ts`; checkout dual-writes to `POST /api/orders` with `localStorage` fallback, and tracking queries `GET /api/orders/:id` first.
