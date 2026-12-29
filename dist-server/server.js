@@ -19,645 +19,100 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 
-// src/data/moroccoData.ts
-var MOROCCO_PREFECTURES = [
-  { code: 1, name: "Rabat", region: "Rabat-Sal\xE9-K\xE9nitra", verificationStatus: "verified", source: "Registres publics concordants" },
-  { code: 2, name: "Sal\xE9", region: "Rabat-Sal\xE9-K\xE9nitra", verificationStatus: "verified", source: "Registres publics concordants" },
-  { code: 3, name: "Sal\xE9-Jdida", region: "Rabat-Sal\xE9-K\xE9nitra", verificationStatus: "unverified", source: "Divergence tables secondaires" },
-  { code: 4, name: "Skhirate-T\xE9mara", region: "Rabat-Sal\xE9-K\xE9nitra", verificationStatus: "verified", source: "Registres publics concordants" },
-  { code: 5, name: "Kh\xE9misset", region: "Rabat-Sal\xE9-K\xE9nitra", verificationStatus: "verified", source: "Registres publics concordants" },
-  { code: 6, name: "Casablanca-Anfa", region: "Casablanca-Settat", verificationStatus: "verified", source: "Registres publics concordants" },
-  { code: 7, name: "A\xEFn Seba\xE2-Hay Mohammadi", region: "Casablanca-Settat", verificationStatus: "verified", source: "Registres publics concordants" },
-  { code: 8, name: "Hay Hassani", region: "Casablanca-Settat", verificationStatus: "verified", source: "Registres publics concordants" },
-  { code: 9, name: "Ben M\u2019Sik", region: "Casablanca-Settat", verificationStatus: "verified", source: "Registres publics concordants" },
-  { code: 10, name: "Moulay Rachid", region: "Casablanca-Settat", verificationStatus: "verified", source: "Registres publics concordants" },
-  { code: 11, name: "Al Fida-Mers Sultan", region: "Casablanca-Settat", verificationStatus: "verified", source: "Registres publics concordants" },
-  { code: 12, name: "M\xE9chouar Casablanca", region: "Casablanca-Settat", verificationStatus: "unverified", source: "\xC0 valider annexe NARSA" },
-  { code: 13, name: "Sidi Bernoussi", region: "Casablanca-Settat", verificationStatus: "verified", source: "Registres publics concordants" },
-  { code: 14, name: "Mohamm\xE9dia", region: "Casablanca-Settat", verificationStatus: "verified", source: "Registres publics concordants" },
-  { code: 15, name: "F\xE8s-Jdid", region: "F\xE8s-Mekn\xE8s", verificationStatus: "verified", source: "Registres publics concordants" },
-  { code: 16, name: "F\xE8s-M\xE9dina", region: "F\xE8s-Mekn\xE8s", verificationStatus: "verified", source: "Registres publics concordants" },
-  { code: 17, name: "Zouagha-Moulay Yacoub", region: "F\xE8s-Mekn\xE8s", verificationStatus: "verified", source: "Registres publics concordants" },
-  { code: 18, name: "S\xE9frou", region: "F\xE8s-Mekn\xE8s", verificationStatus: "verified", source: "Registres publics concordants" },
-  { code: 19, name: "Boulemane", region: "F\xE8s-Mekn\xE8s", verificationStatus: "verified", source: "Registres publics concordants" },
-  { code: 20, name: "Mekn\xE8s", region: "F\xE8s-Mekn\xE8s", verificationStatus: "verified", source: "Registres publics concordants" },
-  { code: 21, name: "Mekn\xE8s (Al Isma\xEFlia)", region: "F\xE8s-Mekn\xE8s", verificationStatus: "unverified", source: "\xC0 valider annexe NARSA" },
-  { code: 22, name: "El Hajeb", region: "F\xE8s-Mekn\xE8s", verificationStatus: "verified", source: "Registres publics concordants" },
-  { code: 23, name: "Ifrane", region: "F\xE8s-Mekn\xE8s", verificationStatus: "verified", source: "Registres publics concordants" },
-  { code: 24, name: "Kh\xE9nifra", region: "B\xE9ni Mellal-Kh\xE9nifra", verificationStatus: "verified", source: "Registres publics concordants" },
-  { code: 25, name: "Errachidia", region: "Dr\xE2a-Tafilalet", verificationStatus: "unverified", source: "\xC0 valider BO / NARSA" },
-  { code: 26, name: "Marrakech-M\xE9nara", region: "Marrakech-Safi", verificationStatus: "verified", source: "Registres publics concordants" },
-  { code: 27, name: "Marrakech-M\xE9dina", region: "Marrakech-Safi", verificationStatus: "verified", source: "Registres publics concordants" },
-  { code: 28, name: "Sidi Youssef Ben Ali", region: "Marrakech-Safi", verificationStatus: "verified", source: "Registres publics concordants" },
-  { code: 29, name: "Al Haouz", region: "Marrakech-Safi", verificationStatus: "verified", source: "Registres publics concordants" },
-  { code: 30, name: "Chichaoua", region: "Marrakech-Safi", verificationStatus: "verified", source: "Registres publics concordants" },
-  { code: 31, name: "El Kel\xE2a des Sraghna", region: "Marrakech-Safi", verificationStatus: "verified", source: "Registres publics concordants" },
-  { code: 32, name: "Essaouira", region: "Marrakech-Safi", verificationStatus: "verified", source: "Registres publics concordants" },
-  { code: 33, name: "Agadir-Ida-Outanane", region: "Souss-Massa", verificationStatus: "verified", source: "Registres publics concordants" },
-  { code: 34, name: "Inezgane-A\xEFt Melloul", region: "Souss-Massa", verificationStatus: "verified", source: "Registres publics concordants" },
-  { code: 35, name: "Chtouka-A\xEFt Baha", region: "Souss-Massa", verificationStatus: "verified", source: "Registres publics concordants" },
-  { code: 36, name: "Taroudannt", region: "Souss-Massa", verificationStatus: "verified", source: "Registres publics concordants" },
-  { code: 37, name: "Tiznit", region: "Souss-Massa", verificationStatus: "verified", source: "Registres publics concordants" },
-  { code: 38, name: "Ouarzazate", region: "Dr\xE2a-Tafilalet", verificationStatus: "verified", source: "Registres publics concordants" },
-  { code: 39, name: "Zagora", region: "Dr\xE2a-Tafilalet", verificationStatus: "verified", source: "Registres publics concordants" },
-  { code: 40, name: "Tanger-Asilah", region: "Tanger-T\xE9touan-Al Hoce\xEFma", verificationStatus: "verified", source: "Registres publics concordants" },
-  { code: 41, name: "Fahs-Anjra", region: "Tanger-T\xE9touan-Al Hoce\xEFma", verificationStatus: "verified", source: "Registres publics concordants" },
-  { code: 42, name: "Larache", region: "Tanger-T\xE9touan-Al Hoce\xEFma", verificationStatus: "verified", source: "Registres publics concordants" },
-  { code: 43, name: "Chefchaouen", region: "Tanger-T\xE9touan-Al Hoce\xEFma", verificationStatus: "verified", source: "Registres publics concordants" },
-  { code: 44, name: "T\xE9touan", region: "Tanger-T\xE9touan-Al Hoce\xEFma", verificationStatus: "verified", source: "Registres publics concordants" },
-  { code: 45, name: "Al Hoce\xEFma", region: "Tanger-T\xE9touan-Al Hoce\xEFma", verificationStatus: "verified", source: "Registres publics concordants" },
-  { code: 46, name: "Taza", region: "F\xE8s-Mekn\xE8s", verificationStatus: "verified", source: "Registres publics concordants" },
-  { code: 47, name: "Taounate", region: "F\xE8s-Mekn\xE8s", verificationStatus: "verified", source: "Registres publics concordants" },
-  { code: 48, name: "Oujda-Angad", region: "L\u2019Oriental", verificationStatus: "verified", source: "Registres publics concordants" },
-  { code: 49, name: "Berkane", region: "L\u2019Oriental", verificationStatus: "verified", source: "Registres publics concordants" },
-  { code: 50, name: "Nador", region: "L\u2019Oriental", verificationStatus: "verified", source: "Registres publics concordants" },
-  { code: 51, name: "Taourirt", region: "L\u2019Oriental", verificationStatus: "verified", source: "Registres publics concordants" },
-  { code: 52, name: "Jerada", region: "L\u2019Oriental", verificationStatus: "verified", source: "Registres publics concordants" },
-  { code: 53, name: "Figuig", region: "L\u2019Oriental", verificationStatus: "verified", source: "Registres publics concordants" },
-  { code: 54, name: "Safi", region: "Marrakech-Safi", verificationStatus: "verified", source: "Registres publics concordants" },
-  { code: 55, name: "El Jadida", region: "Casablanca-Settat", verificationStatus: "verified", source: "Registres publics concordants" },
-  { code: 56, name: "Settat", region: "Casablanca-Settat", verificationStatus: "verified", source: "Registres publics concordants" },
-  { code: 57, name: "Khouribga / Sidi Bennour", region: "B\xE9ni Mellal / Casa-Settat", verificationStatus: "unverified", source: "Divergence tables secondaires" },
-  { code: 58, name: "Benslimane / Youssoufia", region: "Casablanca-Settat", verificationStatus: "unverified", source: "Divergence tables secondaires" },
-  { code: 59, name: "K\xE9nitra (v\xE9rif. Rehamna)", region: "Rabat-Sal\xE9-K\xE9nitra", verificationStatus: "unverified", source: "Divergence tables secondaires" },
-  { code: 61, name: "B\xE9ni Mellal", region: "B\xE9ni Mellal-Kh\xE9nifra", verificationStatus: "verified", source: "Registres publics concordants" },
-  { code: 62, name: "Azilal", region: "B\xE9ni Mellal-Kh\xE9nifra", verificationStatus: "verified", source: "Registres publics concordants" },
-  { code: 63, name: "Es-Semara", region: "La\xE2youne-Sakia El Hamra", verificationStatus: "verified", source: "Registres publics concordants" },
-  { code: 64, name: "Guelmim", region: "Guelmim-Oued Noun", verificationStatus: "unverified", source: "\xC0 valider BO / NARSA" },
-  { code: 65, name: "Tan-Tan", region: "Guelmim-Oued Noun", verificationStatus: "verified", source: "Registres publics concordants" },
-  { code: 66, name: "Tata", region: "Souss-Massa", verificationStatus: "verified", source: "Registres publics concordants" },
-  { code: 67, name: "Assa-Zag", region: "Guelmim-Oued Noun", verificationStatus: "verified", source: "Registres publics concordants" },
-  { code: 68, name: "La\xE2youne", region: "La\xE2youne-Sakia El Hamra", verificationStatus: "verified", source: "Registres publics concordants" },
-  { code: 69, name: "Boujdour", region: "La\xE2youne-Sakia El Hamra", verificationStatus: "verified", source: "Registres publics concordants" },
-  { code: 70, name: "Oued Ed-Dahab (Dakhla)", region: "Dakhla-Oued Ed-Dahab", verificationStatus: "verified", source: "Registres publics concordants" },
-  { code: 71, name: "Aousserd", region: "Dakhla-Oued Ed-Dahab", verificationStatus: "verified", source: "Registres publics concordants" },
-  { code: 72, name: "Casablanca \u2014 A\xEFn Chock", region: "Casablanca-Settat", verificationStatus: "verified", source: "Registres publics concordants" },
-  { code: 73, name: "Nouaceur", region: "Casablanca-Settat", verificationStatus: "verified", source: "Registres publics concordants" },
-  { code: 74, name: "M\xE9diouna", region: "Casablanca-Settat", verificationStatus: "verified", source: "Registres publics concordants" },
-  { code: 75, name: "M\u2019diq-Fnideq", region: "Tanger-T\xE9touan-Al Hoce\xEFma", verificationStatus: "verified", source: "Registres publics concordants" },
-  { code: 76, name: "Driouch", region: "L\u2019Oriental", verificationStatus: "verified", source: "Registres publics concordants" },
-  { code: 77, name: "Guercif", region: "L\u2019Oriental", verificationStatus: "unverified", source: "Divergence tables secondaires" },
-  { code: 81, name: "Berrechid", region: "Casablanca-Settat", verificationStatus: "unverified", source: "\xC0 valider annexe NARSA" },
-  { code: 82, name: "Sidi Slimane", region: "Rabat-Sal\xE9-K\xE9nitra", verificationStatus: "unverified", source: "\xC0 valider annexe NARSA" },
-  { code: 83, name: "Midelt", region: "Dr\xE2a-Tafilalet", verificationStatus: "unverified", source: "\xC0 valider annexe NARSA" },
-  { code: 85, name: "Tinghir", region: "Dr\xE2a-Tafilalet", verificationStatus: "unverified", source: "\xC0 valider annexe NARSA" },
-  { code: 86, name: "Ouezzane", region: "Tanger-T\xE9touan-Al Hoce\xEFma", verificationStatus: "unverified", source: "\xC0 valider annexe NARSA" }
+// packages/contracts/moroccoRegions.ts
+var PREFECTURE_TO_REGION_ID = [
+  [1, "rabat-sale-kenitra"],
+  [2, "rabat-sale-kenitra"],
+  [3, "rabat-sale-kenitra"],
+  [4, "rabat-sale-kenitra"],
+  [5, "rabat-sale-kenitra"],
+  [6, "casablanca-settat"],
+  [7, "casablanca-settat"],
+  [8, "casablanca-settat"],
+  [9, "casablanca-settat"],
+  [10, "casablanca-settat"],
+  [11, "casablanca-settat"],
+  [12, "casablanca-settat"],
+  [13, "casablanca-settat"],
+  [14, "casablanca-settat"],
+  [15, "fes-meknes"],
+  [16, "fes-meknes"],
+  [17, "fes-meknes"],
+  [18, "fes-meknes"],
+  [19, "fes-meknes"],
+  [20, "fes-meknes"],
+  [21, "fes-meknes"],
+  [22, "fes-meknes"],
+  [23, "fes-meknes"],
+  [24, "beni-mellal-khenifra"],
+  [25, "draa-tafilalet"],
+  [26, "marrakech-safi"],
+  [27, "marrakech-safi"],
+  [28, "marrakech-safi"],
+  [29, "marrakech-safi"],
+  [30, "marrakech-safi"],
+  [31, "marrakech-safi"],
+  [32, "marrakech-safi"],
+  [33, "souss-massa"],
+  [34, "souss-massa"],
+  [35, "souss-massa"],
+  [36, "souss-massa"],
+  [37, "souss-massa"],
+  [38, "draa-tafilalet"],
+  [39, "draa-tafilalet"],
+  [40, "tanger-tetouan-al-hoceima"],
+  [41, "tanger-tetouan-al-hoceima"],
+  [42, "tanger-tetouan-al-hoceima"],
+  [43, "tanger-tetouan-al-hoceima"],
+  [44, "tanger-tetouan-al-hoceima"],
+  [45, "tanger-tetouan-al-hoceima"],
+  [46, "fes-meknes"],
+  [47, "fes-meknes"],
+  [48, "oriental"],
+  [49, "oriental"],
+  [50, "oriental"],
+  [51, "oriental"],
+  [52, "oriental"],
+  [53, "oriental"],
+  [54, "marrakech-safi"],
+  [55, "casablanca-settat"],
+  [56, "casablanca-settat"],
+  [57, "beni-mellal-khenifra"],
+  [58, "casablanca-settat"],
+  [59, "rabat-sale-kenitra"],
+  [61, "beni-mellal-khenifra"],
+  [62, "beni-mellal-khenifra"],
+  [63, "laayoune-sakia-el-hamra"],
+  [64, "guelmim-oued-noun"],
+  [65, "guelmim-oued-noun"],
+  [66, "souss-massa"],
+  [67, "guelmim-oued-noun"],
+  [68, "laayoune-sakia-el-hamra"],
+  [69, "laayoune-sakia-el-hamra"],
+  [70, "dakhla-oued-ed-dahab"],
+  [71, "dakhla-oued-ed-dahab"],
+  [72, "casablanca-settat"],
+  [73, "casablanca-settat"],
+  [74, "casablanca-settat"],
+  [75, "tanger-tetouan-al-hoceima"],
+  [76, "oriental"],
+  [77, "oriental"],
+  [81, "casablanca-settat"],
+  [82, "rabat-sale-kenitra"],
+  [83, "draa-tafilalet"],
+  [85, "draa-tafilalet"],
+  [86, "tanger-tetouan-al-hoceima"]
 ];
-
-// src/data/moroccoGeoPaths.ts
-var MOROCCO_MAP_SOURCE = {
-  provider: "geoBoundaries Open (MAR ADM1)",
-  license: "CC-BY 4.0",
-  projection: "EPSG:3857 (Mercator normalis\xE9e)",
-  crsSource: "EPSG:4326 (WGS 84)",
-  bounds: {
-    minLon: -17.1048,
-    maxLon: -0.9984,
-    minLat: 20.7698,
-    maxLat: 35.9224
-  },
-  viewBox: { width: 460, height: 492 },
-  retrievedAt: "2026-12-28"
-};
-var MOROCCO_GEO_PATHS = {
-  "laayoune-sakia-el-hamra": {
-    "iso": "MA-11",
-    "sourceName": "La\xE2youne-Sakia El Hamra",
-    "shapeId": "70788906B89532291078161",
-    "svgPath": "M158.5,260.0L157.3,258.1L149.5,261.9L126.8,266.1L123.7,272.0L120.7,273.8L109.8,302.4L99.1,310.2L93.7,311.5L91.9,314.3L87.1,317.1L85.2,320.4L85.2,324.6L76.5,344.9L76.5,356.2L74.5,362.9L77.6,366.6L85.1,370.7L96.5,368.7L106.8,371.4L121.9,367.4L135.4,371.6L144.6,370.0L151.7,371.6L151.6,324.1L240.2,324.1L240.2,290.4L234.7,289.0L223.7,280.3L216.9,282.4L211.1,278.4L208.5,274.7L205.2,275.4L198.2,270.2L173.2,272.4L165.3,270.3L162.7,268.5L158.5,260.0Z",
-    "labelX": 151.4,
-    "labelY": 314.7
-  },
-  "tanger-tetouan-al-hoceima": {
-    "iso": "MA-01",
-    "sourceName": "Tangier-Tetouan-Al Hoceima",
-    "shapeId": "70788906B66040098455254",
-    "svgPath": "M304.6,46.0L308.4,45.6L316.7,48.3L317.0,54.7L322.0,55.1L323.6,57.8L326.4,58.8L326.3,61.1L330.2,61.8L332.8,59.4L332.9,54.5L337.1,52.5L343.2,51.2L343.6,54.2L345.0,55.2L352.7,56.8L357.6,52.4L360.4,54.4L363.3,51.7L368.8,50.4L369.5,40.4L366.1,37.6L354.8,41.3L343.5,38.4L331.2,28.1L330.4,23.7L328.7,22.7L328.5,17.7L327.0,16.0L322.0,18.9L318.6,19.0L316.9,20.8L313.0,20.4L304.6,46.0Z",
-    "labelX": 333,
-    "labelY": 41.2
-  },
-  "oriental": {
-    "iso": "MA-02",
-    "sourceName": "Oriental",
-    "shapeId": "70788906B40056535803135",
-    "svgPath": "M369.0,49.7L370.8,51.2L374.7,51.2L375.1,55.8L373.8,58.0L370.3,58.4L371.0,60.8L368.2,64.0L368.6,67.5L366.4,68.7L367.0,71.1L369.1,71.6L368.9,78.1L367.1,79.2L365.3,86.8L361.0,89.1L362.0,89.9L361.3,92.4L365.3,93.9L367.6,92.1L368.6,94.0L369.7,92.5L368.0,91.3L369.5,89.3L373.5,86.6L377.7,81.4L382.8,85.5L389.6,85.8L390.0,86.9L384.0,93.8L393.5,103.9L390.0,106.6L381.8,108.3L375.5,106.8L372.7,109.4L363.8,121.6L369.0,130.9L369.2,133.7L370.8,133.5L370.8,135.4L375.3,135.5L373.6,137.4L374.5,138.3L377.2,137.1L382.0,138.4L385.7,136.2L383.8,138.8L383.6,142.6L385.7,147.6L387.8,146.7L384.1,150.7L395.6,148.2L392.7,140.8L394.2,138.2L417.0,136.0L428.5,138.8L437.9,139.3L439.9,138.2L438.9,136.4L436.0,136.5L437.6,135.3L437.3,131.4L438.6,129.0L440.7,128.7L444.0,125.4L433.8,118.4L429.5,111.5L431.0,111.0L431.4,108.0L426.1,101.2L428.2,91.0L426.6,88.6L424.3,87.9L426.1,85.6L425.4,82.5L426.7,75.0L425.2,68.5L423.2,65.7L425.7,62.6L421.3,58.5L424.3,54.4L420.3,52.4L418.1,50.0L418.1,48.2L416.2,48.5L409.6,42.3L406.1,41.3L403.6,43.2L400.8,43.3L394.7,39.2L397.6,42.5L394.0,41.8L392.7,37.9L394.6,39.2L393.0,36.9L391.7,36.9L391.5,31.8L388.6,37.0L381.9,40.1L375.6,38.9L372.8,36.8L370.9,37.2L368.9,39.6L369.0,49.7Z",
-    "labelX": 399.7,
-    "labelY": 93
-  },
-  "draa-tafilalet": {
-    "iso": "MA-08",
-    "sourceName": "Dr\xE2a-Tafilalet",
-    "shapeId": "70788906B26242154300952",
-    "svgPath": "M363.8,122.6L358.5,122.4L351.5,113.9L343.8,113.0L342.2,107.1L337.2,107.9L336.2,110.8L329.4,116.3L328.2,125.5L327.1,125.2L326.8,127.1L323.4,127.5L325.8,134.9L322.7,134.2L315.2,137.6L314.1,142.2L316.3,143.6L315.9,146.2L313.2,147.3L311.6,149.9L294.3,158.5L292.5,158.3L291.6,162.0L284.3,162.4L283.5,160.8L281.1,161.5L279.6,159.6L276.4,163.0L269.0,165.3L264.7,168.9L265.0,177.2L267.8,177.1L265.7,180.9L269.4,181.3L270.8,187.0L266.3,189.9L266.5,192.1L267.8,191.3L269.1,195.1L267.9,197.2L274.7,197.9L276.5,200.5L276.7,197.2L280.3,192.1L287.6,193.5L288.2,189.7L289.5,190.7L293.6,189.5L297.5,194.0L295.4,196.7L298.1,199.8L298.4,202.9L301.7,202.8L299.6,204.6L300.7,211.5L299.2,217.0L309.4,217.1L316.4,215.5L318.4,216.4L317.8,218.5L319.4,217.8L322.6,219.7L328.8,210.8L330.1,206.9L339.3,199.4L348.1,195.0L355.7,187.5L360.3,185.7L369.1,185.6L373.1,183.4L374.1,180.8L373.3,177.5L376.0,175.0L376.6,172.5L373.8,167.6L373.7,170.3L372.2,167.4L370.2,169.7L369.9,163.8L370.9,161.7L373.6,160.6L373.1,153.2L384.1,150.7L387.8,146.7L385.7,147.6L383.6,142.6L383.8,138.8L385.7,136.2L382.0,138.4L377.2,137.1L374.5,138.3L373.6,137.4L375.3,135.5L370.8,135.4L370.8,133.5L369.2,133.7L366.3,124.9L363.8,122.6Z",
-    "labelX": 328.4,
-    "labelY": 166.3
-  },
-  "souss-massa": {
-    "iso": "MA-09",
-    "sourceName": "Souss-Massa",
-    "shapeId": "70788906B1820144472977",
-    "svgPath": "M265.1,168.7L262.6,167.7L257.6,175.7L254.3,174.8L247.7,177.1L240.4,175.9L238.2,178.7L236.0,173.7L231.7,176.3L231.5,178.3L224.8,179.0L222.5,176.3L219.6,177.9L216.9,176.5L214.4,179.1L212.4,179.3L210.9,175.1L209.6,174.8L210.0,178.5L207.7,184.4L212.7,187.0L215.3,192.5L213.6,201.0L209.3,209.6L204.6,214.8L204.8,218.4L207.7,217.2L208.0,220.9L212.5,220.0L213.8,222.1L214.0,220.0L215.5,221.0L216.4,219.4L218.1,221.4L218.3,220.3L220.1,221.1L222.6,218.8L225.6,220.4L229.1,229.0L226.8,232.7L225.8,232.7L226.7,231.5L224.8,232.1L226.6,238.7L225.9,240.5L227.8,242.5L231.3,242.9L240.2,255.1L240.2,242.9L246.6,239.8L263.6,226.5L267.6,225.0L268.1,223.1L274.2,222.8L280.5,218.3L290.8,220.1L292.6,218.6L297.1,218.4L300.3,214.5L299.6,204.6L301.7,202.8L298.4,202.9L298.1,199.8L295.4,196.7L297.5,194.0L293.6,189.5L289.5,190.7L288.2,189.7L287.6,193.5L280.3,192.1L276.7,197.2L276.5,200.5L274.7,197.9L267.9,197.2L269.1,195.1L267.8,191.3L266.5,192.1L266.3,189.9L270.8,187.0L269.4,181.3L265.7,180.9L267.8,177.1L265.0,177.2L265.1,168.7Z",
-    "labelX": 249.1,
-    "labelY": 205.9
-  },
-  "guelmim-oued-noun": {
-    "iso": "MA-10",
-    "sourceName": "Guelmim-Oued Noun",
-    "shapeId": "70788906B64069740334949",
-    "svgPath": "M240.2,290.4L240.2,255.1L231.3,242.9L227.8,242.5L225.9,240.5L226.6,238.7L224.8,232.1L226.7,231.5L225.8,232.7L226.8,232.7L229.1,228.6L227.2,222.5L224.0,219.1L221.6,219.0L220.1,221.1L218.3,220.3L218.1,221.4L216.4,219.4L215.5,221.0L214.0,220.0L214.4,222.0L212.5,220.0L208.9,221.4L207.1,219.6L207.7,217.2L205.0,218.8L204.5,215.0L199.0,224.8L191.3,233.3L176.3,242.1L164.8,255.2L157.4,258.2L162.7,268.5L165.3,270.3L173.2,272.4L198.2,270.2L205.2,275.4L208.5,274.7L211.1,278.4L216.9,282.4L223.7,280.3L234.7,289.0L240.2,290.4Z",
-    "labelX": 206.1,
-    "labelY": 254
-  },
-  "casablanca-settat": {
-    "iso": "MA-06",
-    "sourceName": "Casablanca-Settat",
-    "shapeId": "70788906B33851053053385",
-    "svgPath": "M229.8,119.0L231.9,120.5L230.9,122.6L233.2,125.3L240.3,125.6L243.1,132.4L254.8,125.9L256.5,123.7L256.0,120.4L258.0,116.1L260.4,120.0L265.5,123.1L267.9,127.0L274.5,127.1L275.5,129.0L281.0,131.7L283.4,130.0L284.7,126.0L284.9,121.7L283.0,119.7L284.3,111.9L286.0,110.5L288.0,103.8L289.8,102.6L289.1,95.0L291.0,93.0L286.5,91.6L285.6,92.9L282.9,84.8L281.2,83.7L278.5,84.6L270.3,90.5L267.2,90.7L250.0,98.5L246.1,102.2L244.0,102.0L238.2,110.9L229.8,119.0Z",
-    "labelX": 263.9,
-    "labelY": 109.9
-  },
-  "marrakech-safi": {
-    "iso": "MA-07",
-    "sourceName": "Marrakech-Safi",
-    "shapeId": "70788906B60308563647099",
-    "svgPath": "M279.6,159.6L281.0,155.5L279.4,155.5L276.0,151.3L277.5,149.2L283.2,149.2L284.5,147.3L281.4,140.3L281.4,131.5L275.6,129.0L274.5,127.1L267.9,127.0L265.5,123.1L260.4,120.0L258.0,116.1L256.0,120.4L256.5,123.7L254.8,125.9L243.1,132.4L240.3,125.6L233.2,125.3L230.9,122.6L231.9,120.5L229.8,119.0L223.8,124.7L225.2,126.7L223.7,130.3L224.7,135.3L222.2,140.7L213.4,151.1L213.1,154.1L209.2,160.1L210.2,162.7L209.4,174.0L213.1,179.5L216.9,176.5L219.6,177.9L222.5,176.3L224.8,179.0L230.8,178.5L231.7,176.3L236.0,173.7L238.2,178.7L240.4,175.9L247.7,177.1L254.3,174.8L257.6,175.7L262.6,167.7L265.6,168.8L269.0,165.3L276.4,163.0L279.6,159.6Z",
-    "labelX": 245.8,
-    "labelY": 150.8
-  },
-  "dakhla-oued-ed-dahab": {
-    "iso": "MA-12",
-    "sourceName": "Dakhla-Oued Ed-Dahab",
-    "shapeId": "70788906B40522022577718",
-    "svgPath": "M74.5,362.9L71.6,366.7L66.0,370.0L56.1,381.6L50.5,385.1L45.2,393.0L47.0,392.6L49.5,386.8L52.2,385.5L52.0,388.1L53.1,388.0L46.0,397.0L45.9,399.6L40.1,408.7L41.4,411.9L37.7,414.5L35.8,423.9L33.7,426.1L32.2,431.2L29.0,432.8L27.3,432.1L25.1,434.1L19.9,445.5L16.0,473.5L17.5,475.6L17.0,471.5L20.2,459.6L125.1,459.5L122.8,425.1L121.1,418.8L125.1,411.1L136.5,403.3L141.9,402.6L151.6,398.6L151.7,371.6L144.6,370.0L135.4,371.6L121.9,367.4L106.8,371.4L96.5,368.7L85.1,370.7L77.6,366.6L74.5,362.9Z",
-    "labelX": 85.9,
-    "labelY": 415.3
-  },
-  "rabat-sale-kenitra": {
-    "iso": "MA-04",
-    "sourceName": "Rabat-Sal\xE9-Kenitra",
-    "shapeId": "70788906B15955360211262",
-    "svgPath": "M304.6,46.0L303.1,50.3L304.5,51.4L303.6,52.2L303.0,50.4L289.2,77.5L281.2,83.7L283.4,85.7L285.6,92.9L286.5,91.6L291.0,93.0L289.1,95.0L289.9,103.1L296.7,105.5L300.9,102.1L300.1,100.0L301.7,94.9L305.8,96.3L305.4,99.1L309.2,100.5L317.1,99.6L316.0,98.7L316.8,95.1L315.8,94.6L316.9,93.8L316.3,90.9L318.7,85.2L316.3,82.5L317.7,80.1L314.3,74.5L316.6,71.6L317.3,73.1L319.0,72.8L318.9,74.5L322.2,74.9L323.5,73.2L325.2,73.6L326.5,70.2L323.6,66.3L327.2,65.1L329.3,61.8L326.3,61.1L326.4,58.8L323.6,57.8L322.0,55.1L318.7,55.7L316.5,54.2L316.7,48.3L308.4,45.6L304.6,46.0Z",
-    "labelX": 305.4,
-    "labelY": 76.1
-  },
-  "fes-meknes": {
-    "iso": "MA-03",
-    "sourceName": "Fez-Meknes",
-    "shapeId": "70788906B83815134303720",
-    "svgPath": "M329.3,61.8L327.2,65.1L323.6,66.3L326.5,70.2L325.2,73.6L323.5,73.2L322.2,74.9L318.9,74.5L319.0,72.8L317.3,73.1L316.6,71.6L314.2,75.0L317.7,80.1L316.2,82.3L318.7,85.2L316.3,90.9L316.9,93.8L315.8,94.6L317.8,97.0L322.2,97.9L324.2,99.9L325.8,105.0L330.2,104.9L328.9,107.6L331.3,112.6L330.4,114.6L333.9,113.1L337.2,107.9L342.2,107.1L343.8,113.0L351.5,113.9L358.5,122.4L362.7,122.8L374.8,107.2L381.8,108.3L390.0,106.6L393.3,104.6L390.8,100.1L384.0,93.8L390.0,86.9L389.6,85.8L382.8,85.5L377.1,81.2L373.5,86.6L368.0,91.3L369.7,92.5L368.6,94.0L367.6,92.1L365.3,93.9L361.3,92.4L362.0,89.9L361.0,89.1L365.3,86.8L367.1,79.2L368.9,78.1L369.1,71.6L367.0,71.1L366.4,68.7L368.6,67.5L368.2,64.0L371.0,60.8L370.3,58.3L373.8,58.0L375.1,55.8L374.7,51.2L370.8,51.2L369.0,49.7L363.3,51.7L360.4,54.4L357.6,52.4L352.7,56.8L345.0,55.2L343.6,54.2L343.2,51.2L340.7,51.5L333.6,53.9L332.4,60.4L329.3,61.8Z",
-    "labelX": 351.2,
-    "labelY": 86.1
-  },
-  "beni-mellal-khenifra": {
-    "iso": "MA-05",
-    "sourceName": "B\xE9ni Mellal-Kh\xE9nifra",
-    "shapeId": "70788906B63032885328780",
-    "svgPath": "M330.9,114.3L328.9,107.6L330.2,104.9L325.8,105.0L324.2,99.9L322.2,97.9L317.8,97.0L316.8,95.3L316.0,98.7L317.1,99.6L315.7,100.5L305.7,99.3L305.8,96.3L301.7,94.9L300.1,100.0L300.9,102.1L297.0,105.5L293.4,103.5L288.5,103.3L286.0,110.5L284.3,111.9L283.0,119.7L284.9,121.7L284.7,126.0L283.4,130.0L281.0,131.7L281.4,140.3L284.5,147.3L283.2,149.2L278.4,148.8L276.1,150.7L279.4,155.5L281.0,155.5L279.6,159.6L281.1,161.5L283.5,160.8L284.3,162.4L291.6,162.0L292.5,158.3L294.3,158.5L310.6,150.5L315.9,146.2L316.3,143.6L314.1,142.2L314.7,138.3L319.6,135.0L325.8,134.9L323.4,127.5L326.8,127.1L327.1,125.2L328.2,125.5L329.4,116.3L330.9,114.3Z",
-    "labelX": 303.1,
-    "labelY": 127.3
-  }
-};
-
-// src/data/regulatoryData.ts
-var REGULATORY_VERSION = "2026.08-v1.0";
-var MOROCCO_REGIONS_12 = [
-  {
-    id: "tanger-tetouan-al-hoceima",
-    name: "Tanger-T\xE9touan-Al Hoce\xEFma",
-    nameAr: "\u0637\u0646\u062C\u0629 - \u062A\u0637\u0648\u0627\u0646 - \u0627\u0644\u062D\u0633\u064A\u0645\u0629",
-    capital: "Tanger-Asilah",
-    prefectureCode: 40,
-    codeRangeNote: "40 Tanger-Asilah \xB7 44 T\xE9touan \xB7 45 Al Hoce\xEFma",
-    verificationStatus: "verified",
-    sourceLabel: "Sources publiques concordantes",
-    sourceNote: "Validation finale annexe NARSA / BO requise avant prod.",
-    sampleNumber: "12450",
-    sampleArabic: "\u0623",
-    sampleLatin: "A",
-    svgPath: "M262,22 L292,24 L318,40 L312,68 L280,74 L256,56 Z",
-    labelX: 286,
-    labelY: 50,
-    calloutSide: "left",
-    calloutY: 42
-  },
-  {
-    id: "oriental",
-    name: "L\u2019Oriental",
-    nameAr: "\u0627\u0644\u0634\u0631\u0642",
-    capital: "Oujda-Angad",
-    prefectureCode: 48,
-    codeRangeNote: "48 Oujda-Angad \xB7 49 Berkane \xB7 50 Nador",
-    verificationStatus: "verified",
-    sourceLabel: "Sources publiques concordantes",
-    sourceNote: "Code 48 confirm\xE9 pour Oujda-Angad (si\xE8ge r\xE9gional).",
-    sampleNumber: "48120",
-    sampleArabic: "\u0623",
-    sampleLatin: "A",
-    svgPath: "M318,40 L368,46 L382,118 L340,136 L316,104 L312,68 Z",
-    labelX: 348,
-    labelY: 88,
-    calloutSide: "right",
-    calloutY: 64
-  },
-  {
-    id: "rabat-sale-kenitra",
-    name: "Rabat-Sal\xE9-K\xE9nitra",
-    nameAr: "\u0627\u0644\u0631\u0628\u0627\u0637 - \u0633\u0644\u0627 - \u0627\u0644\u0642\u0646\u064A\u0637\u0631\u0629",
-    capital: "Rabat",
-    prefectureCode: 1,
-    codeRangeNote: "1 Rabat \xB7 2 Sal\xE9 \xB7 4 Skhirate-T\xE9mara",
-    verificationStatus: "verified",
-    sourceLabel: "Sources publiques concordantes",
-    sourceNote: "Code 1 attribu\xE9 \xE0 la Pr\xE9fecture de Rabat.",
-    sampleNumber: "20418",
-    sampleArabic: "\u0628",
-    sampleLatin: "B",
-    svgPath: "M256,56 L280,74 L276,108 L236,118 L224,98 L244,70 Z",
-    labelX: 256,
-    labelY: 92,
-    calloutSide: "left",
-    calloutY: 112
-  },
-  {
-    id: "fes-meknes",
-    name: "F\xE8s-Mekn\xE8s",
-    nameAr: "\u0641\u0627\u0633 - \u0645\u0643\u0646\u0627\u0633",
-    capital: "F\xE8s",
-    prefectureCode: 15,
-    codeRangeNote: "15 F\xE8s-Jdid \xB7 16 F\xE8s-M\xE9dina \xB7 20 Mekn\xE8s",
-    verificationStatus: "verified",
-    sourceLabel: "Sources publiques concordantes",
-    sourceNote: "15\u201317 F\xE8s (arrondissements) ; 20\u201321 Mekn\xE8s.",
-    sampleNumber: "35812",
-    sampleArabic: "\u062F",
-    sampleLatin: "D",
-    svgPath: "M280,74 L312,68 L316,104 L340,136 L292,150 L276,108 Z",
-    labelX: 304,
-    labelY: 114,
-    calloutSide: "right",
-    calloutY: 142
-  },
-  {
-    id: "casablanca-settat",
-    name: "Casablanca-Settat",
-    nameAr: "\u0627\u0644\u062F\u0627\u0631 \u0627\u0644\u0628\u064A\u0636\u0627\u0621 - \u0633\u0637\u0627\u062A",
-    capital: "Casablanca-Anfa",
-    prefectureCode: 6,
-    codeRangeNote: "6 \xE0 13 & 72 Casablanca \xB7 56 Settat",
-    verificationStatus: "verified",
-    sourceLabel: "Sources publiques concordantes",
-    sourceNote: "6 = Casablanca-Anfa ; v\xE9rifiez l\u2019arrondissement sur la Carte Grise.",
-    sampleNumber: "77504",
-    sampleArabic: "\u0635",
-    sampleLatin: "C",
-    svgPath: "M224,98 L236,118 L276,108 L268,146 L216,154 L198,132 Z",
-    labelX: 235,
-    labelY: 132,
-    calloutSide: "left",
-    calloutY: 184
-  },
-  {
-    id: "beni-mellal-khenifra",
-    name: "B\xE9ni Mellal-Kh\xE9nifra",
-    nameAr: "\u0628\u0646\u064A \u0645\u0644\u0627\u0644 - \u062E\u0646\u064A\u0641\u0631\u0629",
-    capital: "B\xE9ni Mellal",
-    prefectureCode: 61,
-    codeRangeNote: "61 B\xE9ni Mellal \xB7 24 Kh\xE9nifra \xB7 62 Azilal",
-    verificationStatus: "verified",
-    sourceLabel: "Sources publiques concordantes",
-    sourceNote: "Code 61 corrobor\xE9 pour B\xE9ni Mellal.",
-    sampleNumber: "19340",
-    sampleArabic: "\u0647\u0640",
-    sampleLatin: "H",
-    svgPath: "M276,108 L292,150 L268,176 L246,162 L268,146 Z",
-    labelX: 274,
-    labelY: 146,
-    calloutSide: "right",
-    calloutY: 218
-  },
-  {
-    id: "marrakech-safi",
-    name: "Marrakech-Safi",
-    nameAr: "\u0645\u0631\u0627\u0643\u0634 - \u0622\u0633\u0641\u064A",
-    capital: "Marrakech-M\xE9nara",
-    prefectureCode: 26,
-    codeRangeNote: "26\u201328 Marrakech \xB7 54 Safi \xB7 32 Essaouira",
-    verificationStatus: "verified",
-    sourceLabel: "Sources publiques concordantes",
-    sourceNote: "Code 26 = Marrakech-M\xE9nara (27\u201328 autres arrondissements).",
-    sampleNumber: "41206",
-    sampleArabic: "\u0648",
-    sampleLatin: "E",
-    svgPath: "M198,132 L216,154 L246,162 L254,196 L186,204 L178,166 Z",
-    labelX: 214,
-    labelY: 174,
-    calloutSide: "left",
-    calloutY: 256
-  },
-  {
-    id: "draa-tafilalet",
-    name: "Dr\xE2a-Tafilalet",
-    nameAr: "\u062F\u0631\u0639\u0629 - \u062A\u0627\u0641\u064A\u0644\u0627\u0644\u062A",
-    capital: "Errachidia",
-    prefectureCode: 25,
-    codeRangeNote: "25 Errachidia \xB7 38 Ouarzazate \xB7 39 Zagora",
-    verificationStatus: "unverified",
-    sourceLabel: "\xC0 valider BO / NARSA",
-    sourceNote: "Midelt / Tinghir divergent selon tables publiques secondaires.",
-    sampleNumber: "10824",
-    sampleArabic: "\u0637",
-    sampleLatin: "T",
-    svgPath: "M292,150 L340,136 L342,190 L264,234 L254,196 L268,176 Z",
-    labelX: 298,
-    labelY: 186,
-    calloutSide: "right",
-    calloutY: 294
-  },
-  {
-    id: "souss-massa",
-    name: "Souss-Massa",
-    nameAr: "\u0633\u0648\u0633 - \u0645\u0627\u0633\u0629",
-    capital: "Agadir-Ida-Outanane",
-    prefectureCode: 33,
-    codeRangeNote: "33 Agadir \xB7 34 Inezgane \xB7 36 Taroudannt",
-    verificationStatus: "verified",
-    sourceLabel: "Sources publiques concordantes",
-    sourceNote: "Code 33 corrobor\xE9 pour Agadir-Ida-Outanane.",
-    sampleNumber: "52110",
-    sampleArabic: "\u0623",
-    sampleLatin: "A",
-    svgPath: "M186,204 L254,196 L264,234 L224,254 L168,244 L170,218 Z",
-    labelX: 214,
-    labelY: 228,
-    calloutSide: "left",
-    calloutY: 326
-  },
-  {
-    id: "guelmim-oued-noun",
-    name: "Guelmim-Oued Noun",
-    nameAr: "\u0643\u0644\u0645\u064A\u0645 - \u0648\u0627\u062F \u0646\u0648\u0646",
-    capital: "Guelmim",
-    prefectureCode: 64,
-    codeRangeNote: "64 Guelmim \xB7 65 Tan-Tan \xB7 67 Assa-Zag",
-    verificationStatus: "unverified",
-    sourceLabel: "\xC0 valider BO / NARSA",
-    sourceNote: "Code Sidi Ifni non consolid\xE9 dans les sources officielles consult\xE9es.",
-    sampleNumber: "16405",
-    sampleArabic: "\u0628",
-    sampleLatin: "B",
-    svgPath: "M168,244 L224,254 L208,292 L124,296 L132,262 Z",
-    labelX: 174,
-    labelY: 274,
-    calloutSide: "right",
-    calloutY: 368
-  },
-  {
-    id: "laayoune-sakia-el-hamra",
-    name: "La\xE2youne-Sakia El Hamra",
-    nameAr: "\u0627\u0644\u0639\u064A\u0648\u0646 - \u0627\u0644\u0633\u0627\u0642\u064A\u0629 \u0627\u0644\u062D\u0645\u0631\u0627\u0621",
-    capital: "La\xE2youne",
-    prefectureCode: 68,
-    codeRangeNote: "68 La\xE2youne \xB7 63 Es-Semara \xB7 69 Boujdour",
-    verificationStatus: "verified",
-    sourceLabel: "Sources publiques concordantes",
-    sourceNote: "Code 68 corrobor\xE9 pour La\xE2youne (69 Boujdour).",
-    sampleNumber: "14880",
-    sampleArabic: "\u062F",
-    sampleLatin: "D",
-    svgPath: "M124,296 L208,292 L182,350 L82,356 L98,318 Z",
-    labelX: 145,
-    labelY: 326,
-    calloutSide: "left",
-    calloutY: 396
-  },
-  {
-    id: "dakhla-oued-ed-dahab",
-    name: "Dakhla-Oued Ed-Dahab",
-    nameAr: "\u0627\u0644\u062F\u0627\u062E\u0644\u0629 - \u0648\u0627\u062F\u064A \u0627\u0644\u0630\u0647\u0628",
-    capital: "Oued Ed-Dahab (Dakhla)",
-    prefectureCode: 70,
-    codeRangeNote: "70 Oued Ed-Dahab \xB7 71 Aousserd",
-    verificationStatus: "verified",
-    sourceLabel: "Sources publiques concordantes",
-    sourceNote: "Code 70 corrobor\xE9 pour Dakhla / Oued Ed-Dahab.",
-    sampleNumber: "11290",
-    sampleArabic: "\u0647\u0640",
-    sampleLatin: "H",
-    svgPath: "M82,356 L182,350 L166,432 L46,438 L66,392 Z",
-    labelX: 120,
-    labelY: 398,
-    calloutSide: "right",
-    calloutY: 428
-  }
-];
-var REGULATORY_SOURCES = [
-  {
-    id: "arrete-640-26",
-    title: "Arr\xEAt\xE9 minist\xE9riel n\xB0 640.26",
-    reference: "Sign\xE9 le 26 mars 2026 \xB7 BO n\xB0 7531 du 3 ao\xFBt 2026",
-    date: "03/08/2026",
-    authority: "Minist\xE8re du Transport et de la Logistique",
-    status: "verified",
-    scope: "Mod\xE8le unifi\xE9 national/international : fond blanc r\xE9tror\xE9fl\xE9chissant, caract\xE8res noirs en relief, sigle \xAB MA \xBB int\xE9gr\xE9, lettre arabe doubl\xE9e de son \xE9quivalent latin. Dimensions 520\xD7110 mm (1 ligne), 300\xD7210 mm (2 lignes), 180\xD7200 mm (cyclomoteurs)."
-  },
-  {
-    id: "narsa-clarification-2026",
-    title: "Mise au point officielle NARSA \u2014 \xC9ch\xE9ance 31/12/2026",
-    reference: "Communiqu\xE9 de presse relay\xE9 (Hespress / LeBrief / MAP News)",
-    date: "2026",
-    authority: "NARSA (Agence Nationale de la S\xE9curit\xE9 Routi\xE8re)",
-    status: "verified",
-    scope: "L\u2019\xE9ch\xE9ance du 31/12/2026 concerne uniquement les v\xE9hicules utilis\xE9s pour la circulation internationale portant d\u2019anciennes plaques avec lettres latines et MA s\xE9par\xE9. Les v\xE9hicules circulant uniquement au Maroc remplacent leurs plaques lors de la premi\xE8re mutation (cession)."
-  },
-  {
-    id: "prefecture-codes-table",
-    title: "Table des codes pr\xE9fectures & provinces (1 \xE0 87)",
-    reference: "Cross-r\xE9f\xE9rence Wikipedia / LicensePlateMania / Loccor",
-    date: "2026",
-    authority: "Sources publiques secondaires (annexe PDF BO \xE0 int\xE9grer)",
-    status: "unverified",
-    scope: "Les chefs-lieux principaux (1, 6, 15, 26, 33, 40, 48, 61, 68, 70) sont concordants. Les codes cr\xE9\xE9s r\xE9cemment (78\u201387) pr\xE9sentent des divergences et sont signal\xE9s [NON V\xC9RIFI\xC9 / \xC0 VALIDER]."
-  },
-  {
-    id: "loi-09-08",
-    title: "Loi n\xB0 09-08 \u2014 Protection des donn\xE9es personnelles",
-    reference: "CNDP \u2014 Royaume du Maroc",
-    date: "En vigueur",
-    authority: "CNDP",
-    status: "verified",
-    scope: "Encadre la collecte, le chiffrement, l\u2019acc\xE8s restreint (RBAC) et la suppression des copies de Carte Grise transmises pour v\xE9rification KYC."
-  }
-];
-var REGULATORY_JSON_EXPORT = JSON.stringify(
-  {
-    schemaVersion: REGULATORY_VERSION,
-    notice: "Donn\xE9es compil\xE9es depuis des sources publiques. Validation PDF finale Bulletin Officiel n\xB0 7531 & annexe NARSA requise avant mise en production.",
-    sources: REGULATORY_SOURCES,
-    plateSpecs: {
-      carFrontMm: "520 \xD7 110",
-      carRearMm: "300 \xD7 210",
-      motoMm: "180 \xD7 200",
-      background: "Blanc r\xE9tror\xE9fl\xE9chissant",
-      characters: "Noir en relief, double alphabet arabe + latin",
-      maIdentifier: "Int\xE9gr\xE9 directement sur la plaque (sans autocollant s\xE9par\xE9)",
-      deadline2026Scope: "31/12/2026 applicable aux v\xE9hicules circulant \xE0 l\u2019international uniquement"
-    },
-    regions: MOROCCO_REGIONS_12.map((r) => ({
-      id: r.id,
-      name: r.name,
-      capital: r.capital,
-      prefectureCode: r.prefectureCode,
-      codeRangeNote: r.codeRangeNote,
-      verificationStatus: r.verificationStatus,
-      sourceLabel: r.sourceLabel
-    }))
-  },
-  null,
-  2
-);
-
-// src/data/moroccoRegionsHierarchy.ts
-var LAST_HIERARCHY_VERIFICATION_DATE = "2026-12-28";
-var PREFECTURE_ARABIC_NAMES = {
-  1: "\u0627\u0644\u0631\u0628\u0627\u0637",
-  2: "\u0633\u0644\u0627",
-  3: "\u0633\u0644\u0627 \u0627\u0644\u062C\u062F\u064A\u062F\u0629",
-  4: "\u0627\u0644\u0635\u062E\u064A\u0631\u0627\u062A - \u062A\u0645\u0627\u0631\u0629",
-  5: "\u0627\u0644\u062E\u0645\u064A\u0633\u0627\u062A",
-  6: "\u0627\u0644\u062F\u0627\u0631 \u0627\u0644\u0628\u064A\u0636\u0627\u0621 \u0623\u0646\u0641\u0627",
-  7: "\u0639\u064A\u0646 \u0627\u0644\u0633\u0628\u0639 - \u0627\u0644\u062D\u064A \u0627\u0644\u0645\u062D\u0645\u062F\u064A",
-  8: "\u0627\u0644\u062D\u064A \u0627\u0644\u062D\u0633\u0646\u064A",
-  9: "\u0628\u0646 \u0645\u0633\u064A\u0643",
-  10: "\u0645\u0648\u0644\u0627\u064A \u0631\u0634\u064A\u062F",
-  11: "\u0627\u0644\u0641\u062F\u0627\u0621 - \u0645\u0631\u0633 \u0627\u0644\u0633\u0644\u0637\u0627\u0646",
-  12: "\u0645\u0634\u0648\u0631 \u0627\u0644\u062F\u0627\u0631 \u0627\u0644\u0628\u064A\u0636\u0627\u0621",
-  13: "\u0633\u064A\u062F\u064A \u0627\u0644\u0628\u0631\u0646\u0648\u0635\u064A",
-  14: "\u0627\u0644\u0645\u062D\u0645\u062F\u064A\u0629",
-  15: "\u0641\u0627\u0633 \u0627\u0644\u062C\u062F\u064A\u062F",
-  16: "\u0641\u0627\u0633 \u0627\u0644\u0645\u062F\u064A\u0646\u0629",
-  17: "\u0632\u0648\u0627\u063A\u0629 \u0645\u0648\u0644\u0627\u064A \u064A\u0639\u0642\u0648\u0628",
-  18: "\u0635\u0641\u0631\u0648",
-  19: "\u0628\u0648\u0644\u0645\u0627\u0646",
-  20: "\u0645\u0643\u0646\u0627\u0633",
-  21: "\u0645\u0643\u0646\u0627\u0633 \u0627\u0644\u0625\u0633\u0645\u0627\u0639\u064A\u0644\u064A\u0629",
-  22: "\u0627\u0644\u062D\u0627\u062C\u0628",
-  23: "\u0625\u0641\u0631\u0627\u0646",
-  24: "\u062E\u0646\u064A\u0641\u0631\u0629",
-  25: "\u0627\u0644\u0631\u0634\u064A\u062F\u064A\u0629",
-  26: "\u0645\u0631\u0627\u0643\u0634 \u0627\u0644\u0645\u0646\u0627\u0631\u0629",
-  27: "\u0645\u0631\u0627\u0643\u0634 \u0627\u0644\u0645\u062F\u064A\u0646\u0629",
-  28: "\u0633\u064A\u062F\u064A \u064A\u0648\u0633\u0641 \u0628\u0646 \u0639\u0644\u064A",
-  29: "\u0627\u0644\u062D\u0648\u0632",
-  30: "\u0634\u064A\u0634\u0627\u0648\u0629",
-  31: "\u0642\u0644\u0639\u0629 \u0627\u0644\u0633\u0631\u0627\u063A\u0646\u0629",
-  32: "\u0627\u0644\u0635\u0648\u064A\u0631\u0629",
-  33: "\u0623\u0643\u0627\u062F\u064A\u0631 \u0625\u062F\u0627\u0648\u062A\u0646\u0627\u0646",
-  34: "\u0625\u0646\u0632\u0643\u0627\u0646 \u0623\u064A\u062A \u0645\u0644\u0648\u0644",
-  35: "\u0627\u0634\u062A\u0648\u0643\u0629 \u0623\u064A\u062A \u0628\u0627\u0647\u0627",
-  36: "\u062A\u0627\u0631\u0648\u062F\u0627\u0646\u062A",
-  37: "\u062A\u064A\u0632\u0646\u064A\u062A",
-  38: "\u0648\u0631\u0632\u0627\u0632\u0627\u062A",
-  39: "\u0632\u0627\u0643\u0648\u0631\u0629",
-  40: "\u0637\u0646\u062C\u0629 \u0623\u0635\u064A\u0644\u0629",
-  41: "\u0627\u0644\u0641\u062D\u0635 \u0623\u0646\u062C\u0631\u0629",
-  42: "\u0627\u0644\u0639\u0631\u0627\u0626\u0634",
-  43: "\u0634\u0641\u0634\u0627\u0648\u0646",
-  44: "\u062A\u0637\u0648\u0627\u0646",
-  45: "\u0627\u0644\u062D\u0633\u064A\u0645\u0629",
-  46: "\u062A\u0627\u0632\u0629",
-  47: "\u062A\u0627\u0648\u0646\u0627\u062A",
-  48: "\u0648\u062C\u062F\u0629 \u0623\u0646\u062C\u0627\u062F",
-  49: "\u0628\u0631\u0643\u0627\u0646",
-  50: "\u0627\u0644\u0646\u0627\u0638\u0648\u0631",
-  51: "\u062A\u0627\u0648\u0631\u064A\u0631\u062A",
-  52: "\u062C\u0631\u0627\u062F\u0629",
-  53: "\u0641\u0643\u064A\u0643",
-  54: "\u0622\u0633\u0641\u064A",
-  55: "\u0627\u0644\u062C\u062F\u064A\u062F\u0629",
-  56: "\u0633\u0637\u0627\u062A",
-  57: "\u062E\u0631\u064A\u0628\u0643\u0629 / \u0633\u064A\u062F\u064A \u0628\u0646\u0648\u0631 (\u063A\u064A\u0631 \u0645\u0624\u0643\u062F)",
-  58: "\u0628\u0646\u0633\u0644\u064A\u0645\u0627\u0646 / \u0627\u0644\u064A\u0648\u0633\u0641\u064A\u0629 (\u063A\u064A\u0631 \u0645\u0624\u0643\u062F)",
-  59: "\u0627\u0644\u0642\u0646\u064A\u0637\u0631\u0629 / \u0627\u0644\u0631\u062D\u0627\u0645\u0646\u0629 (\u063A\u064A\u0631 \u0645\u0624\u0643\u062F)",
-  61: "\u0628\u0646\u064A \u0645\u0644\u0627\u0644",
-  62: "\u0623\u0632\u064A\u0644\u0627\u0644",
-  63: "\u0627\u0644\u0633\u0645\u0627\u0631\u0629",
-  64: "\u0643\u0644\u0645\u064A\u0645",
-  65: "\u0637\u0627\u0646\u0637\u0627\u0646",
-  66: "\u0637\u0627\u0637\u0627",
-  67: "\u0622\u0633\u0627 \u0627\u0644\u0632\u0627\u0643",
-  68: "\u0627\u0644\u0639\u064A\u0648\u0646",
-  69: "\u0628\u0648\u062C\u062F\u0648\u0631",
-  70: "\u0648\u0627\u062F\u064A \u0627\u0644\u0630\u0647\u0628 (\u0627\u0644\u062F\u0627\u062E\u0644\u0629)",
-  71: "\u0623\u0648\u0633\u0631\u062F",
-  72: "\u0639\u064A\u0646 \u0627\u0644\u0634\u0642",
-  73: "\u0627\u0644\u0646\u0648\u0627\u0635\u0631",
-  74: "\u0645\u062F\u064A\u0648\u0646\u0629",
-  75: "\u0627\u0644\u0645\u0636\u064A\u0642 \u0627\u0644\u0641\u0646\u064A\u062F\u0642",
-  76: "\u0627\u0644\u062F\u0631\u064A\u0648\u0634",
-  77: "\u062C\u0631\u0633\u064A\u0641",
-  81: "\u0628\u0631\u0634\u064A\u062F",
-  82: "\u0633\u064A\u062F\u064A \u0633\u0644\u064A\u0645\u0627\u0646",
-  83: "\u0645\u064A\u062F\u0644\u062A",
-  85: "\u062A\u0646\u063A\u064A\u0631",
-  86: "\u0648\u0632\u0627\u0646"
-};
-function mapRegionNameToId(regionName) {
-  const n = regionName.toLowerCase();
-  if (n.includes("tanger")) return "tanger-tetouan-al-hoceima";
-  if (n.includes("oriental")) return "oriental";
-  if (n.includes("f\xE8s") || n.includes("fes")) return "fes-meknes";
-  if (n.includes("rabat")) return "rabat-sale-kenitra";
-  if (n.includes("b\xE9ni mellal") || n.includes("beni mellal")) return "beni-mellal-khenifra";
-  if (n.includes("casablanca")) return "casablanca-settat";
-  if (n.includes("marrakech")) return "marrakech-safi";
-  if (n.includes("dr\xE2a") || n.includes("draa")) return "draa-tafilalet";
-  if (n.includes("souss")) return "souss-massa";
-  if (n.includes("guelmim")) return "guelmim-oued-noun";
-  if (n.includes("la\xE2youne") || n.includes("laayoune")) return "laayoune-sakia-el-hamra";
-  if (n.includes("dakhla")) return "dakhla-oued-ed-dahab";
-  return "casablanca-settat";
-}
-var MOROCCO_REGIONS_HIERARCHY = MOROCCO_REGIONS_12.map((r) => {
-  const geo = MOROCCO_GEO_PATHS[r.id];
-  return {
-    id: r.id,
-    iso: geo?.iso ?? "",
-    nameFr: r.name,
-    nameAr: r.nameAr,
-    capital: r.capital,
-    svgPath: geo?.svgPath ?? r.svgPath,
-    labelX: geo?.labelX ?? r.labelX,
-    labelY: geo?.labelY ?? r.labelY,
-    sourceLabel: `${MOROCCO_MAP_SOURCE.provider} (${MOROCCO_MAP_SOURCE.license})`,
-    sourceUrl: "https://github.com/wmgeolab/geoBoundaries/raw/9469f09/releaseData/gbOpen/MAR/ADM1/geoBoundaries-MAR-ADM1_simplified.geojson",
-    verificationStatus: r.verificationStatus,
-    lastVerified: LAST_HIERARCHY_VERIFICATION_DATE
-  };
-});
-var MOROCCO_PREFECTURES_HIERARCHY = MOROCCO_PREFECTURES.map(
-  (p) => ({
-    id: `pref-${p.code}`,
-    regionId: mapRegionNameToId(p.region),
-    nameFr: p.name,
-    nameAr: PREFECTURE_ARABIC_NAMES[p.code] ?? "",
-    code: p.code,
-    sourceRef: p.source,
-    verificationStatus: p.verificationStatus,
-    lastVerified: LAST_HIERARCHY_VERIFICATION_DATE
-  })
-);
-function getPrefecturesForRegion(regionId) {
-  return MOROCCO_PREFECTURES_HIERARCHY.filter((p) => p.regionId === regionId).sort(
-    (a, b) => a.code - b.code
-  );
-}
+var REGION_BY_PREFECTURE = new Map(PREFECTURE_TO_REGION_ID);
 function findRegionForPrefectureCode(code) {
-  const pref = MOROCCO_PREFECTURES_HIERARCHY.find((p) => p.code === code);
-  if (!pref) return void 0;
-  return MOROCCO_REGIONS_HIERARCHY.find((r) => r.id === pref.regionId);
+  const id = REGION_BY_PREFECTURE.get(code);
+  return id ? { id } : void 0;
+}
+function getPrefecturesForRegion(regionId) {
+  return PREFECTURE_TO_REGION_ID.filter(([, reg]) => reg === regionId).map(([code]) => ({ code }));
 }
 
-// src/lib/carteGriseWorkflow.ts
+// packages/contracts/carteGriseWorkflow.ts
 var ALLOW_REGULATORY_OVERRIDE = false;
 var CARTE_GRISE_FIELD_LABELS_FR = {
   registrationNumber: "N\xB0 d\u2019immatriculation",
@@ -1153,7 +608,7 @@ function evaluateProductionComplianceGate(input) {
   };
 }
 
-// src/lib/orderWorkflow.ts
+// packages/contracts/orderWorkflow.ts
 var ORDER_OPS_STATUS_META = {
   draft: {
     labelFr: "Brouillon",
@@ -2472,7 +1927,7 @@ var PinAttemptLimiter = class {
   }
 };
 
-// src/lib/partnerNetworkEngine.ts
+// packages/contracts/partnerNetworkEngine.ts
 var DEFAULT_PILOT_CONFIG = {
   pilotCities: ["Oujda", "Berkane", "Nador", "Casablanca"],
   restrictToPilotCities: false,
@@ -4571,7 +4026,7 @@ function mountPartnerNetworkRoutes(deps) {
   return { netStore, sweepExpiredOffers };
 }
 
-// src/lib/placesService.ts
+// packages/contracts/placesService.ts
 var DEFAULT_DISCOVERY_CITY = "Oujda";
 var DISCOVERY_CITY_CENTERS = {
   Oujda: { labelFr: "Oujda (Pilote)", labelAr: "\u0648\u062C\u062F\u0629 (\u062A\u062C\u0631\u064A\u0628\u064A)", center: { lat: 34.6814, lng: -1.9086 } },
@@ -5000,7 +4455,7 @@ function mountOpenApiDocs(app, enabled) {
   });
 }
 
-// src/lib/pricingEngine.ts
+// packages/contracts/pricingEngine.ts
 var DEFAULT_EXTENDED_PRICING = {
   version: 1,
   currency: "MAD",
