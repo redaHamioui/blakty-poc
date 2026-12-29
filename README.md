@@ -27,6 +27,7 @@
 | [`docs/mvp/ROADMAP.md`](docs/mvp/ROADMAP.md) | Feuille de route M0 → M4 avec dépendances |
 | [`docs/ops/CLOUDFLARE_PREP.md`](docs/ops/CLOUDFLARE_PREP.md) | Architecture cible Cloudflare, secrets, CORS, rollback et checklist |
 | [`docs/business/THREE_ENGINES_AND_GUARDRAILS.md`](docs/business/THREE_ENGINES_AND_GUARDRAILS.md) | Structuration Blakty Commerce, Business et Services et garde-fous NARSA/CNDP/catalogue |
+| [`docs/architecture/API_FRONTEND_BOUNDARIES.md`](docs/architecture/API_FRONTEND_BOUNDARIES.md) | Ownership et règles de dépendance entre frontend, API et contrats |
 
 Prior AI Studio working reports and screenshots also remain under [`docs/quality/`](docs/quality/).
 
@@ -143,7 +144,8 @@ Prior AI Studio working reports and screenshots also remain under [`docs/quality
 | `npm run build:server` | `esbuild server.ts --bundle --platform=node --format=esm --packages=external --outfile=dist-server/server.js` | Bundles Express server for production Node runtime |
 | `npm run build` | `vite build && npm run build:server` | Builds frontend (`dist/`) and backend (`dist-server/server.js`) |
 | `npm run start` | `node dist-server/server.js` | Production entrypoint (requires prior `npm run build`) |
-| `npm run lint` | `tsc --noEmit` | Typecheck only |
+| `npm run lint` | boundary check + `tsc --noEmit` | Architecture boundaries and TypeScript check |
+| `npm run check:boundaries` | `node scripts/check-architecture-boundaries.mjs` | API/frontend/contracts import guard |
 | `npm test` | `tsx --test tests/*.test.ts` | Unit and Express HTTP integration tests |
 | `npm run preview` | `vite preview` | Static frontend only (no `/api/*` proxy) |
 | `npm run clean` | `rm -rf dist dist-server server.js` | Utility cleanup |

@@ -21,6 +21,7 @@ Index central de la documentation de référence du projet **BLAKTY** (`blakty.m
 - [`mvp/ROADMAP.md`](./mvp/ROADMAP.md) — phases M0 -> M4
 - [`ops/CLOUDFLARE_PREP.md`](./ops/CLOUDFLARE_PREP.md) — préparation Cloudflare Pages/Workers/D1/R2/KV
 - [`business/THREE_ENGINES_AND_GUARDRAILS.md`](./business/THREE_ENGINES_AND_GUARDRAILS.md) — moteurs Commerce/Business/Services et garde-fous POC (#9)
+- [`architecture/API_FRONTEND_BOUNDARIES.md`](./architecture/API_FRONTEND_BOUNDARIES.md) — ownership, graphe d’imports et dette de transition (#10)
 
 ---
 
