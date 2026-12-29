@@ -1,0 +1,15 @@
+{
+  "default": true,
+  // Allowlist noisy formatting rules across existing POC docs (Phase 2 T6)
+  "MD012": false, // Multiple consecutive blank lines in existing docs
+  "MD013": false, // Line length limit
+  "MD022": false, // Blanks around headings in existing docs
+  "MD024": false, // Duplicate headings across sections
+  "MD031": false, // Blanks around fenced code blocks
+  "MD032": false, // Blanks around lists
+  "MD033": false, // Inline HTML
+  "MD036": false, // Emphasis used instead of heading
+  "MD041": false, // First line in file should be a top-level heading (archive headers)
+  "MD058": false, // Blanks around tables
+  "MD060": false  // Table column style
+}

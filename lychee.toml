@@ -1,0 +1,12 @@
+# Lychee link checker configuration
+offline = true
+exclude_path = [
+  "node_modules",
+  "dist",
+  "dist-server",
+  "docs/archive"
+]
+exclude = [
+  "^http://localhost",
+  "^https://github\\.com/redaHamioui/blakty-poc"
+]
