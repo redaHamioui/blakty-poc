@@ -14,7 +14,7 @@
     "build": "vite build && npm run build:server",
     "preview": "vite preview",
     "clean": "rm -rf dist dist-server server.js",
-    "lint": "node scripts/check-architecture-boundaries.mjs && node scripts/check-openapi.mjs && tsc --noEmit && eslint .",
+    "lint": "node scripts/check-architecture-boundaries.mjs && node scripts/check-openapi.mjs && node scripts/check-suppressions.mjs && node scripts/check-docs.mjs && tsc --noEmit && eslint .",
     "check:boundaries": "node scripts/check-architecture-boundaries.mjs",
     "check:openapi": "node scripts/check-openapi.mjs",
     "test": "tsx --test tests/*.test.ts",
