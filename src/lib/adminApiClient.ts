@@ -7,6 +7,7 @@ import type {
   ServerAuditEntry,
   ServerOrderRecord,
 } from '../types/adminPlatform';
+import type { ApiErrorResponse } from '../../packages/contracts/http';
 
 export interface AuthUser {
   id: string;
@@ -31,7 +32,7 @@ async function apiRequest<T>(
   if (!res.ok) {
     let msg = `Erreur serveur (${res.status})`;
     try {
-      const data = (await res.json()) as { error?: string };
+      const data = (await res.json()) as Partial<ApiErrorResponse>;
       if (data?.error) msg = data.error;
     } catch {
       // Keep generic HTTP message

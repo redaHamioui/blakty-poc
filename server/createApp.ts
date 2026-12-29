@@ -8,6 +8,7 @@ import helmet from 'helmet';
 import { mountCarteGriseRoutes, type CarteGriseStore } from './carteGriseRoutes.ts';
 import { mountPartnerNetworkRoutes } from './partnerNetworkRoutes.ts';
 import { mountWorkshopDiscoveryRoutes } from './workshopDiscoveryRoutes.ts';
+import { mountOpenApiDocs } from './openapiDocs.ts';
 import {
   JwtTokenService,
   computeServerKycRequired,
@@ -512,6 +513,7 @@ export function createBlaktyApp(options: BlaktyServerOptions = {}) {
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', 1);
+  mountOpenApiDocs(app, !isProd);
 
   // Request ID & structured JSON logging (PII redacted via pino)
   app.use((req: AuthRequest, res, next) => {

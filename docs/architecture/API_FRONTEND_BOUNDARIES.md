@@ -37,6 +37,7 @@ Le graphe est volontairement transitionnel : `server/**` importe encore des fonc
 - aucun changement de comportement des routes;
 - aucune modification de déploiement API, Cloudflare ou infrastructure;
 - aucun stockage de PII/KYC ou exemple réel dans `packages/contracts`;
-- aucun contrat OpenAPI détaillé (issue #11).
+- l’alignement complet des DTO de domaine dans `packages/contracts` reste à faire
+  (issue #10); l’issue #11 fournit le contrat HTTP OpenAPI et le type d’erreur partagé.
 
 L’issue #10 reste ouverte tant que les modules legacy ne sont pas retirés de l’allowlist et que les checks tests/build confirment le graphe final.

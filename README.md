@@ -109,6 +109,7 @@ Prior AI Studio working reports and screenshots also remain under [`docs/quality
    - Storefront: `http://localhost:3000/`
    - Client tracking section: `http://localhost:3000/#suivi-portal`
    - Admin governance & Order Ops: `http://localhost:3000/admin/settings`
+   - API reference (development only): `http://localhost:3000/api-docs` (Swagger UI) or `http://localhost:3000/api-docs/openapi.json`
 
 ---
 
@@ -146,6 +147,7 @@ Prior AI Studio working reports and screenshots also remain under [`docs/quality
 | `npm run start` | `node dist-server/server.js` | Production entrypoint (requires prior `npm run build`) |
 | `npm run lint` | boundary check + `tsc --noEmit` | Architecture boundaries and TypeScript check |
 | `npm run check:boundaries` | `node scripts/check-architecture-boundaries.mjs` | API/frontend/contracts import guard |
+| `npm run check:openapi` | `node scripts/check-openapi.mjs` | Validates OpenAPI 3.1 references and exact method/path coverage against `server/**` |
 | `npm test` | `tsx --test tests/*.test.ts` | Unit and Express HTTP integration tests |
 | `npm run preview` | `vite preview` | Static frontend only (no `/api/*` proxy) |
 | `npm run clean` | `rm -rf dist dist-server server.js` | Utility cleanup |
@@ -154,6 +156,10 @@ Run automated unit + Express HTTP integration tests:
 ```bash
 npm test
 ```
+
+The Swagger UI and raw OpenAPI document are mounted only when `NODE_ENV` is not
+`production`. Swagger UI assets load from jsDelivr; the raw JSON document is
+served by the local API and has no external runtime dependency.
 
 Run headless Chromium acceptance checks (requires Chromium/Playwright binary installed locally and prior `npm run build`):
 ```bash

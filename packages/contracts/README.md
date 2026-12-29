@@ -3,9 +3,10 @@
 This directory is the shared boundary for HTTP request/response contracts.
 It must not depend on `src/`, `server/`, React, or runtime application code.
 
-OpenAPI schemas and DTOs belong here or under `docs/api/` once issue #11 is
-implemented. Keep this layer free of customer data, KYC samples, credentials,
-and provider-specific secrets.
+The OpenAPI 3.1 document is `openapi.json`; `http.ts` holds shared transport
+types. Keep this layer free of customer data, KYC samples, credentials, and
+provider-specific secrets. `npm run check:openapi` validates references and
+keeps documented HTTP methods/paths in sync with `server/**`.
 
 The current API still imports a fixed set of pure domain/type modules from
 `src/`. Those legacy imports are recorded in
