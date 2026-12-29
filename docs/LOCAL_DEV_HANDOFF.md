@@ -10,14 +10,7 @@
 
 ## Reprise locale
 
-```bash
-git fetch origin
-git checkout dev
-git pull --ff-only origin dev
-bun install --frozen-lockfile
-[ -f .env ] || cp .env.example .env
-npm run dev
-```
+Voir [`CONTRIBUTING.md`](../CONTRIBUTING.md) pour les prérequis (`Node >= 20`, `Bun >= 1.1`), l’installation, les commandes de lint/test/coverage et les conventions de commit.
 
 Renseigner uniquement des valeurs locales non réelles dans `.env`; ne jamais le committer. Ouvrir l’application sur `http://localhost:3000/` et Swagger UI sur `http://localhost:3000/api-docs` (OpenAPI JSON : `http://localhost:3000/api-docs/openapi.json`). Swagger est désactivé si `NODE_ENV=production`.
 
