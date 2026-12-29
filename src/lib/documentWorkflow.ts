@@ -2,8 +2,8 @@ import type {
   DocumentMetadata,
   DocumentVerificationStatus,
   OrderRecord,
-  PaymentTransactionStatus,
 } from '../types/order.ts';
+import { evaluateProductionComplianceGate } from '../../packages/contracts/compliance.ts';
 
 export const DOCUMENT_STATUS_META: Record<
   DocumentVerificationStatus,
@@ -92,13 +92,6 @@ export function mapDocumentStatusToLegacyKyc(
   return 'en cours de contrôle';
 }
 
-const BLOCKED_PRODUCTION_PAYMENT_STATES: PaymentTransactionStatus[] = [
-  'failed',
-  'cancelled',
-  'expired',
-  'refunded',
-];
-
 /**
  * Production gate:
  * - Plate orders CANNOT enter production unless the Carte Grise is explicitly `verified`.
@@ -107,17 +100,19 @@ const BLOCKED_PRODUCTION_PAYMENT_STATES: PaymentTransactionStatus[] = [
  */
 export function canEnterProduction(order: OrderRecord): { allowed: boolean; reason?: string } {
   const docStatus = resolveOrderDocumentStatus(order);
-  if (docStatus !== 'not_required' && docStatus !== 'verified') {
-    return {
-      allowed: false,
-      reason: `Production bloquée : statut documentaire « ${DOCUMENT_STATUS_META[docStatus].labelFr} » (vérification humaine requise).`,
-    };
-  }
-  if (order.paymentStatus && BLOCKED_PRODUCTION_PAYMENT_STATES.includes(order.paymentStatus)) {
-    return {
-      allowed: false,
-      reason: `Production bloquée : statut paiement « ${order.paymentStatus} ».`,
-    };
+  const gate = evaluateProductionComplianceGate({
+    kycRequired: order.kind !== 'accessoires',
+    documentStatus: docStatus,
+    paymentStatus: order.paymentStatus,
+  });
+  if (!gate.allowed) {
+    if (gate.ruleId === 'PRODUCTION_KYC_GATE' && docStatus !== 'not_required' && docStatus !== 'verified') {
+      return {
+        allowed: false,
+        reason: `Production bloquée : statut documentaire « ${DOCUMENT_STATUS_META[docStatus].labelFr} » (vérification humaine requise).`,
+      };
+    }
+    return { allowed: false, reason: gate.reason };
   }
   return { allowed: true };
 }

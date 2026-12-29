@@ -11,13 +11,13 @@ import {
   isValidCarteGriseTransition,
   replaceCarteGriseFile,
   runCarteGriseExtraction,
-} from '../src/lib/carteGriseWorkflow.ts';
+} from '../packages/contracts/carteGriseWorkflow.ts';
 import {
   ALLOWED_KYC_MIME_TYPES,
   MAX_KYC_BYTES,
   verifyMagicBytes,
-} from '../src/lib/orderWorkflow.ts';
-import type { AdminRole } from '../src/types/adminPlatform.ts';
+} from '../packages/contracts/orderWorkflow.ts';
+import type { AdminRole } from '../packages/contracts/types/adminPlatform.ts';
 import type {
   CarteGriseDocStatus,
   CarteGriseDossier,
@@ -27,7 +27,7 @@ import type {
   DocumentAuditEntry,
   RecipientSnapshot,
   RequesterSnapshot,
-} from '../src/types/carteGrise.ts';
+} from '../packages/contracts/types/carteGrise.ts';
 
 export interface CarteGriseStore {
   dossiers: CarteGriseDossier[];

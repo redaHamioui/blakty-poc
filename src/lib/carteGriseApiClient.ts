@@ -6,6 +6,7 @@ import type {
   RecipientSnapshot,
   RequesterSnapshot,
 } from '../types/carteGrise';
+import type { ApiErrorResponse } from '../../packages/contracts/http';
 
 export interface FileUploadPayload {
   fileName: string;
@@ -14,7 +15,7 @@ export interface FileUploadPayload {
 }
 
 async function parseJson<T>(res: Response): Promise<T> {
-  const data = (await res.json().catch(() => ({}))) as T & { error?: string };
+  const data = (await res.json().catch(() => ({}))) as T & Partial<ApiErrorResponse>;
   if (!res.ok) {
     throw new Error(data.error || `Erreur serveur (${res.status})`);
   }

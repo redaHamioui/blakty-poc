@@ -1,5 +1,9 @@
 import { ARABIC_SERIES_LETTERS, MOROCCO_PREFECTURES } from './moroccoData.ts';
 import { OrderTrackingStatus, PlateConfig, PlateFormatId, SpecialPlateKind } from '../types/order.ts';
+import {
+  evaluatePlateCompliance,
+  type ComplianceVerificationState,
+} from '../../packages/contracts/compliance.ts';
 
 export interface PlateGeometrySpec {
   id: PlateFormatId;
@@ -132,6 +136,8 @@ export function getPlateColorSpec(
 
 export interface PlateValidationResult {
   valid: boolean;
+  complianceStatus: ComplianceVerificationState;
+  productionAllowed: boolean;
   errors: string[];
   warnings: string[];
   latinEquivalent: string;
@@ -178,8 +184,19 @@ export function validatePlateConfig(config: PlateConfig): PlateValidationResult 
     warnings.push(colorSpec.warningNote);
   }
 
+  const compliance = evaluatePlateCompliance({
+    format: config.format,
+    specialKind: config.specialKind,
+    quantityMode: config.quantityMode,
+    number: config.number,
+    letterVerificationStatus: letter?.verificationStatus,
+    prefectureVerificationStatus: prefecture?.verificationStatus,
+  });
+
   return {
     valid: errors.length === 0,
+    complianceStatus: compliance.state,
+    productionAllowed: compliance.productionAllowed && errors.length === 0,
     errors,
     warnings,
     latinEquivalent: letter?.latin ?? '',

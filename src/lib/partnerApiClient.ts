@@ -14,6 +14,7 @@ import type {
   PilotRolloutConfig,
   PublicPartnerCard,
 } from '../types/partnerNetwork';
+import type { ApiErrorResponse } from '../../packages/contracts/http';
 
 export interface NetworkAuthUser {
   id: string;
@@ -37,7 +38,7 @@ async function reqJson<T>(
   if (!res.ok) {
     let msg = `Erreur serveur (${res.status})`;
     try {
-      const data = (await res.json()) as { error?: string };
+      const data = (await res.json()) as Partial<ApiErrorResponse>;
       if (data?.error) msg = data.error;
     } catch {
       // Keep HTTP fallback

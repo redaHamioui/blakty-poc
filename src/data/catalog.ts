@@ -126,7 +126,7 @@ export function buildInitialTimeline(
     {
       key: 'kyc_validated',
       label: 'Carte Grise Validée',
-      description: 'Vérification conformité NARSA complétée.',
+      description: 'Vérification documentaire interne BLAKTY complétée (sans accès NARSA).',
       timestamp: current >= 2 ? 'Validée (+35 min)' : null,
     },
     {
