@@ -1,33 +1,33 @@
 import 'dotenv/config';
 import express from 'express';
-import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createBlaktyApp } from './server/createApp.ts';
-import { logger } from './server/security.ts';
+import { logger, resolveRetentionKycDays } from './server/security.ts';
+
+export function validateProdEnv(env: NodeJS.ProcessEnv = process.env): void {
+  if (env.NODE_ENV !== 'production') return;
+
+  if (!(env.SESSION_SECRET ?? '').trim()) {
+    throw new Error(
+      'FATAL: SESSION_SECRET est obligatoire lorsque NODE_ENV=production. Définissez cette variable dans votre gestionnaire de secrets.'
+    );
+  }
+  if (!(env.ADMIN_PASSCODE ?? '').trim()) {
+    throw new Error(
+      'FATAL: ADMIN_PASSCODE est obligatoire lorsque NODE_ENV=production. Définissez cette variable dans votre gestionnaire de secrets.'
+    );
+  }
+  resolveRetentionKycDays(env);
+}
 
 async function startServer() {
   const PORT = Number(process.env.PORT || 3000);
   const isProd = process.env.NODE_ENV === 'production';
-  const strictProdConfig = process.env.STRICT_PROD_CONFIG === 'true';
 
-  const appOptions: Parameters<typeof createBlaktyApp>[0] = {};
-  if (isProd && !strictProdConfig) {
-    if (!(process.env.SESSION_SECRET ?? '').trim()) {
-      logger.warn(
-        'SESSION_SECRET absent en production : génération d’une clé éphémère CSPRNG par instance (définissez SESSION_SECRET pour persister les sessions multi-instances).'
-      );
-      appOptions.sessionSecret = crypto.randomBytes(32).toString('hex');
-    }
-    if (!(process.env.RETENTION_KYC_DAYS ?? '').trim()) {
-      logger.warn(
-        'RETENTION_KYC_DAYS absent en production (TODO_LEGAL) : démarrage avec marqueur 0. Définissez RETENTION_KYC_DAYS (7..365) après validation CNDP.'
-      );
-      appOptions.retentionKycDays = 0;
-    }
-  }
+  validateProdEnv(process.env);
 
-  const { app } = createBlaktyApp(appOptions);
+  const { app } = createBlaktyApp();
 
   if (!isProd) {
     process.env.DISABLE_HMR ??= 'true';
