@@ -1,0 +1,14 @@
+title = "BLAKTY POC Gitleaks Config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Allow synthetic test fixtures, OpenAPI examples, and documentation"
+paths = [
+  '''^tests/''',
+  '''^docs/''',
+  '''^\.env\.example$''',
+  '''^packages/contracts/openapi\.json$''',
+  '''^AUDIT_REPORT\.md$''',
+]
