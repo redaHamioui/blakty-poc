@@ -30,7 +30,7 @@
 | [`docs/architecture/API_FRONTEND_BOUNDARIES.md`](docs/architecture/API_FRONTEND_BOUNDARIES.md) | Ownership et règles de dépendance entre frontend, API et contrats |
 | [`docs/LOCAL_DEV_HANDOFF.md`](docs/LOCAL_DEV_HANDOFF.md) | Reprise locale, état validé de `dev` et ordre des prochains travaux |
 
-Prior AI Studio working reports and screenshots also remain under [`docs/quality/`](docs/quality/).
+Prior AI Studio working reports have been archived under [`docs/archive/`](docs/archive/) and [`docs/ARCHIVE.md`](docs/ARCHIVE.md).
 
 ---
 
@@ -41,7 +41,7 @@ BLAKTY started as a rapid prototype built with vibe coding in Google AI Studio. 
 - API/frontend ownership is documented and guarded through `packages/contracts` and `npm run check:boundaries`.
 - OpenAPI 3.1 documents all **68 backend method/path operations**; `npm run check:openapi` checks route parity, references, and standard error responses. Swagger UI is local-only and disabled in production.
 - NARSA is not accessed without authorization. CNDP / Loi n° 09-08 obligations and regulatory references still require formal validation; do not use real customer PII/KYC.
-- Verified at technical baseline `1cdb4dd`: **71 tests pass** and the frontend/server build succeeds.
+- Verified at technical baseline `4596616` / Phase 2 cleanup: **78 tests pass** and the frontend/server build succeeds.
 
 Run the local review checks:
 
@@ -73,7 +73,6 @@ For heavier Node workloads such as PDF/CSV processing, evaluate a Node/container
 | Persistence (POC) | Browser `localStorage` (storefront) + local JSON file `.blakty-data/store.json` (admin API) | **No database driver or ORM installed** |
 | Tests | Node native test runner via `tsx --test` + custom CDP/Chromium scripts | `tests/*.test.ts`, `tests/*.mjs` |
 | Lockfile | `bun.lock` present | **No `package-lock.json` present** (`UNVERIFIED / TODO` lockfile standardization) |
-| Unused template deps | `@google/genai` `^2.4.0` | Installed in `package.json` and flagged in `metadata.json`, **zero imports in `src/` or `server/`** |
 
 ---
 
@@ -205,3 +204,14 @@ npx tsx tests/adminSettingsVisualCheck.ts
 4. **No live payment gateway, OCR, antivirus, rate limiting, or automated WhatsApp webhook:** All are `UNVERIFIED / TODO`.
 5. **Broken `npm run start`:** Raw TypeScript entrypoint requires bundling/compiling before production execution.
 6. **12 MB build / 1.1 MB JS bundle:** No route-level code splitting and 9.8 MB of uncompressed JPEGs duplicated by `vite.config.ts`.
+
+---
+
+## Documentation Index
+
+- [`docs/POC_AUDIT_AND_ARCHITECTURE.md`](docs/POC_AUDIT_AND_ARCHITECTURE.md) — Forensic architecture audit & technical debt
+- [`docs/architecture/API_FRONTEND_BOUNDARIES.md`](docs/architecture/API_FRONTEND_BOUNDARIES.md) — API / frontend / contracts dependency rules
+- [`docs/LOCAL_DEV_HANDOFF.md`](docs/LOCAL_DEV_HANDOFF.md) — Local setup & next steps
+- [`docs/ops/CLOUDFLARE_PREP.md`](docs/ops/CLOUDFLARE_PREP.md) — Target Cloudflare architecture & checklist
+- [`docs/privacy/KYC_RETENTION.md`](docs/privacy/KYC_RETENTION.md) — KYC retention & CNDP tracking (`TODO_LEGAL`)
+- [`packages/contracts/README.md`](packages/contracts/README.md) — Shared contracts & OpenAPI 3.1 boundary
