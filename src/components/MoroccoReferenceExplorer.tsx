@@ -7,7 +7,7 @@ import {
 import {
   REGION_CALLOUT_LAYOUT,
   formatRegionCodesSummary,
-} from './MoroccoInteractiveMap';
+} from './map/mapData';
 
 const MAP_OFFSET_X = 10;
 const MAP_OFFSET_Y = 6;
