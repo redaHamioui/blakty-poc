@@ -292,6 +292,7 @@ test('Region -> Prefecture -> Code hierarchy resolves cleanly and flags stale cr
 
 test('Accessory catalogue spans 6 categories, has zero fake reviews, marks planned items, and carries Loi 52-05 legal note', async () => {
   const { DROPSHIPPING_PRODUCTS, ESHOP_CATEGORIES } = await import('../src/data/eshopData.ts');
+  const { isCatalogProductPublishable } = await import('../src/lib/catalogueRules.ts');
   const expectedCategories = [
     'Plaques & Fixations',
     'Porte-vélos & Transport',
@@ -315,7 +316,12 @@ test('Accessory catalogue spans 6 categories, has zero fake reviews, marks plann
     assert.equal(product.reviews.length, 0, `Unexpected fabricated review on ${product.id}`);
     assert.equal(product.supplier.confirmedContract, false, `Supplier should not be marked confirmed on ${product.id}`);
     assert.ok(getManagedPrice(DEFAULT_PRICING_CONFIG, product.id) > 0, `Missing pricing entry for ${product.id}`);
+    assert.equal(isCatalogProductPublishable(product), true);
   }
+
+  assert.equal(isCatalogProductPublishable({ publicationStatus: 'draft', regulatoryCompliant: true }), false);
+  assert.equal(isCatalogProductPublishable({ regulatoryCompliant: true }), false);
+  assert.equal(isCatalogProductPublishable({ publicationStatus: 'published', regulatoryCompliant: false }), false);
 
   const film = DROPSHIPPING_PRODUCTS.find((p) => p.id === 'film-uv-transparent-290');
   assert.ok(film);

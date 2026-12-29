@@ -97,6 +97,10 @@ const MODAL_CONTENT: Record<
         body: 'Au Maroc, le code numérique d’une plaque identifie la préfecture ou la province, et non la région administrative. Vous choisissez donc d’abord la région sur la carte, puis votre préfecture ou province pour obtenir le code correspondant.',
       },
       {
+        heading: 'BLAKTY accède-t-elle aux services de la NARSA ?',
+        body: 'Dans ce POC, BLAKTY n’accède à aucun système de la NARSA. La plateforme est privée et indépendante. Les informations présentées ne constituent pas une décision officielle; les règles non vérifiées restent à confirmer auprès des sources compétentes.',
+      },
+      {
         heading: 'Puis-je poser des films teintés foncés à l’avant ?',
         body: 'Non. Au Maroc (Loi n° 52-05, Art. 92), le pare-brise et les vitres avant doivent conserver une transmission lumineuse minimale de 70 %. Aucune dérogation administrative n’est délivrée pour le teintage avant.',
       },

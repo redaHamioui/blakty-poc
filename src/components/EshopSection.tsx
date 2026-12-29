@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { DROPSHIPPING_PRODUCTS, ESHOP_CATEGORIES } from '../data/eshopData';
 import { CommercialPricingConfig, getManagedPrice } from '../data/pricingConfig';
+import { isCatalogProductPublishable } from '../lib/catalogueRules';
 import { EshopProduct, ProductCategory } from '../types/order';
 
 interface EshopSectionProps {
@@ -50,7 +51,7 @@ export function EshopSection({
   const visibleProducts = useMemo(() => {
     const q = query.trim().toLowerCase();
     const list = DROPSHIPPING_PRODUCTS.filter((p) => {
-      if (p.publicationStatus === 'draft') return false;
+      if (!isCatalogProductPublishable(p)) return false;
       const managed = pricingConfig.items.find((i) => i.id === p.id);
       if (managed && !managed.active) return false;
       if (category !== 'Tous' && p.category !== category) return false;
@@ -90,7 +91,7 @@ export function EshopSection({
   const relatedProducts = useMemo(() => {
     if (!activeProduct) return [];
     return DROPSHIPPING_PRODUCTS.filter(
-      (p) => p.id !== activeProduct.id && p.publicationStatus !== 'draft'
+      (p) => p.id !== activeProduct.id && isCatalogProductPublishable(p)
     )
       .sort((a, b) =>
         a.category === activeProduct.category && b.category !== activeProduct.category
@@ -153,6 +154,11 @@ export function EshopSection({
                 ? 'تثبيت اللوحات، حاملات الدراجات، ومستلزمات السلامة بأسعار واضحة بالدرهم.'
                 : 'Fixations, transport et sécurité sélectionnés pour ne jamais masquer votre immatriculation.'}
             </p>
+            <p className="mt-2 text-xs text-stone dark:text-sand-soft">
+              {isAr
+                ? 'كتالوج تجريبي فقط. لا تُعرض المنتجات الموسومة بغير المطابقة؛ وتبقى مطابقة المنتجات المعروضة غير معتمدة قانونياً.'
+                : 'Catalogue de démonstration : les produits marqués non conformes sont exclus. Les références affichées ne constituent pas une certification juridique.'}
+            </p>
           </div>
         </div>
 
@@ -198,9 +204,9 @@ export function EshopSection({
               const active = category === cat;
               const count =
                 cat === 'Tous'
-                  ? DROPSHIPPING_PRODUCTS.filter((p) => p.publicationStatus !== 'draft').length
+                  ? DROPSHIPPING_PRODUCTS.filter(isCatalogProductPublishable).length
                   : DROPSHIPPING_PRODUCTS.filter(
-                      (p) => p.publicationStatus !== 'draft' && p.category === cat
+                      (p) => isCatalogProductPublishable(p) && p.category === cat
                     ).length;
               if (count === 0 && cat !== 'Tous') return null;
               return (
