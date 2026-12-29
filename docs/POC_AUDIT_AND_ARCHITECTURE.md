@@ -220,3 +220,10 @@ sequenceDiagram
 8. **Missing baseline protections:** No React `ErrorBoundary` (`src/main.tsx`), no rate limiting, no CSRF strategy if migrated to cookies, no malware scanning, no structured logger (only `console.log`/`console.error`), no `express.json` route-scoped limit (global `15mb` JSON parser on every endpoint enables DoS memory pressure).
 9. **Asset duplication & bundle bloat:** `dist/` is **12 MB**; `dist/assets/index-*.js` is **1.1 MB** (no code splitting); `vite.config.ts` copies all 9.8 MB of `src/assets/images/` raw into `dist/src/assets`, duplicating the 691 KB hero image already emitted into `dist/assets/`.
 10. **Lockfile mismatch & missing linter:** `bun.lock` exists without `package-lock.json`; `npm run lint` runs only `tsc --noEmit` (no ESLint).
+
+---
+
+## See also
+
+- Historical baseline reports (archived in Phase 2): [`docs/archive/`](./archive/)
+- Legacy deleted logs index: [`docs/ARCHIVE.md`](./ARCHIVE.md)

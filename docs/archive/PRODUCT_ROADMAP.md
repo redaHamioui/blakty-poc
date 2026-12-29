@@ -1,3 +1,5 @@
+> ARCHIVED: This document reflects an earlier point in the project. See docs/POC_AUDIT_AND_ARCHITECTURE.md for the current architecture.
+
 # BLAKTY — Feuille de Route Produit (Product Roadmap)
 
 **Horizon** : 3 vagues incrémentales (sans sur-ingénierie ni infrastructure inutile).

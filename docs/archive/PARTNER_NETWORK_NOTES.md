@@ -1,3 +1,5 @@
+> ARCHIVED: This document reflects an earlier point in the project. See docs/POC_AUDIT_AND_ARCHITECTURE.md for the current architecture.
+
 # BLAKTY Local Network — Architecture Notes & Open Decisions
 
 > Extends the existing BLAKTY Google AI Studio POC with **3-way customer order routing**, **mobile-first Espace Graveur**, **dispatch offer cascading**, **Admin partner verification**, and an **immutable commission ledger**.

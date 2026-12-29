@@ -1,3 +1,5 @@
+> ARCHIVED: This document reflects an earlier point in the project. See docs/POC_AUDIT_AND_ARCHITECTURE.md for the current architecture.
+
 # BLAKTY — Étude Commerciale Accessoires & Fournisseurs
 
 **Date** : 28 décembre 2026  
