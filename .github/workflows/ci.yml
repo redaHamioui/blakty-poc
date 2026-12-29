@@ -52,5 +52,16 @@ jobs:
       - name: Run tests
         run: bun run test
 
+      - name: Coverage threshold
+        run: npm run test:coverage
+
+      - name: Upload coverage artifact
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-coverage
+          path: coverage/
+
       - name: Build
         run: bun run build

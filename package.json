@@ -17,7 +17,8 @@
     "lint": "node scripts/check-architecture-boundaries.mjs && node scripts/check-openapi.mjs && tsc --noEmit && eslint .",
     "check:boundaries": "node scripts/check-architecture-boundaries.mjs",
     "check:openapi": "node scripts/check-openapi.mjs",
-    "test": "tsx --test tests/*.test.ts"
+    "test": "tsx --test tests/*.test.ts",
+    "test:coverage": "node --import tsx --experimental-test-coverage --test-coverage-lines=84 --test-coverage-branches=67 --test-coverage-functions=80 --test tests/*.test.ts"
   },
   "dependencies": {
     "@fontsource/barlow-condensed": "^6.0.1",
