@@ -6,7 +6,7 @@ import express, { type NextFunction, type Request, type Response } from 'express
 import { rateLimit } from 'express-rate-limit';
 import helmet from 'helmet';
 import { mountCarteGriseRoutes, type CarteGriseStore } from './carteGrise/router.ts';
-import { mountPartnerNetworkRoutes } from './partnerNetworkRoutes.ts';
+import { mountPartnerNetworkRoutes } from './partnerNetwork/router.ts';
 import { mountWorkshopDiscoveryRoutes } from './workshopDiscoveryRoutes.ts';
 import { mountOpenApiDocs } from './openapiDocs.ts';
 import {

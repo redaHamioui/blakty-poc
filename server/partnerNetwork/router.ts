@@ -1,268 +1,51 @@
-import crypto from 'node:crypto';
-import fs from 'node:fs';
-import path from 'node:path';
-import type { Express, NextFunction, Request, Response } from 'express';
-import { PinAttemptLimiter, hashSecretScrypt, verifySecretScrypt } from './security.ts';
+/**
+ * Partner network HTTP router mounting public, partner, and admin network endpoints.
+ */
+import crypto from "node:crypto";
+import { PinAttemptLimiter, hashSecretScrypt, verifySecretScrypt } from "../security.ts";
+import { sanitizeCsvCell } from "../../packages/contracts/orderWorkflow.ts";
 import {
-  ALLOWED_KYC_MIME_TYPES,
-  MAX_KYC_BYTES,
-  sanitizeCsvCell,
-  verifyMagicBytes,
-} from '../packages/contracts/orderWorkflow.ts';
-import {
-  DEFAULT_PILOT_CONFIG,
-  MOCK_PILOT_PARTNERS,
   buildPublicPartnerCard,
-  computeImmutableCommissionSnapshot,
   computePartnerQuote,
   deterministicSnapshotHash,
   exportCommissionLedgerToCsv,
   haversineDistanceKm,
   rankEligiblePartnersForOrder,
   validateNetworkTransition,
-} from '../packages/contracts/partnerNetworkEngine.ts';
-import type { PlateFormatId } from '../packages/contracts/types/order.ts';
+} from "../../packages/contracts/partnerNetworkEngine.ts";
+import type { PlateFormatId } from "../../packages/contracts/types/order.ts";
 import type {
   CommissionLedgerEntry,
   DispatchOfferRecord,
   NetworkOrderRecord,
   NetworkOrderStatus,
-  NetworkUserRole,
   OrderRoutingMode,
   PartnerRecord,
   PartnerReviewRecord,
   PartnerServiceFlag,
   PartnerStatus,
-  PilotRolloutConfig,
-} from '../packages/contracts/types/partnerNetwork.ts';
+} from "../../packages/contracts/types/partnerNetwork.ts";
+import { createRequireNetworkAuth, type NetReq, type NetworkSessionPayload } from "./middleware.ts";
+import {
+  loadNetworkStore,
+  persistNetworkStore,
+  type NetworkCredential,
+  type NetworkStore,
+} from "./repository.ts";
+import {
+  createOfferForOrder,
+  hashPassword,
+  lockLedgerOnce,
+  makeOrderWaLink,
+  safeEqual,
+  saveBase64DocToVault,
+  stripOrderSecrets,
+  sweepExpiredOffers,
+  validLatLng,
+  type PartnerNetworkMountDeps,
+} from "./service.ts";
 
-interface NetworkCredential {
-  userId: string;
-  email: string;
-  displayName: string;
-  role: NetworkUserRole;
-  partnerId: string | null;
-  salt: string;
-  passwordHash: string;
-}
-
-export interface NetworkStore {
-  config: PilotRolloutConfig;
-  partners: PartnerRecord[];
-  orders: NetworkOrderRecord[];
-  offers: DispatchOfferRecord[];
-  ledger: CommissionLedgerEntry[];
-  reviews: PartnerReviewRecord[];
-  credentials: NetworkCredential[];
-}
-
-interface NetworkSessionPayload {
-  sub: string;
-  email: string;
-  displayName: string;
-  role: NetworkUserRole;
-  partnerId: string | null;
-  typ?: 'network' | 'admin';
-  exp: number;
-}
-
-export interface PartnerNetworkMountDeps {
-  app: Express;
-  dataDir: string;
-  vaultDir: string;
-  allowDisk: boolean;
-  allowPilotDemoAuth: boolean;
-  signToken: (payload: object) => Promise<string>;
-  verifyToken: <T extends object>(token: string) => Promise<T | null>;
-  resolveVaultPath: (storageKey: string) => string | null;
-  recordAudit: (entry: {
-    actor: string;
-    role: 'admin' | 'operator_kyc' | 'readonly' | 'system';
-    category: 'orders' | 'kyc' | 'pricing' | 'settings' | 'rbac' | 'export';
-    action: string;
-    target: string;
-    details: string;
-    severity: 'info' | 'warning' | 'danger' | 'success';
-  }) => unknown;
-  isAdminTokenActive: (payload: { sub: string; role?: string }) => boolean;
-}
-
-function hashPassword(password: string, salt?: string): { salt: string; hash: string } {
-  const realSalt = salt ?? crypto.randomBytes(16).toString('hex');
-  const hash = crypto.scryptSync(password, realSalt, 64).toString('hex');
-  return { salt: realSalt, hash };
-}
-
-function safeEqual(a: string, b: string): boolean {
-  const ba = Buffer.from(a, 'utf8');
-  const bb = Buffer.from(b, 'utf8');
-  if (ba.length !== bb.length) return false;
-  return crypto.timingSafeEqual(ba, bb);
-}
-
-function safePhoneDigits(raw: string): string {
-  return raw.replace(/[^\d]/g, '');
-}
-
-function makeOrderWaLink(phone: string, text: string): { url: string; autoSent: false } {
-  let digits = safePhoneDigits(phone);
-  if (digits.startsWith('00212')) digits = digits.slice(2);
-  else if (digits.startsWith('0')) digits = `212${digits.slice(1)}`;
-  return {
-    url: `https://wa.me/${digits}?text=${encodeURIComponent(text)}`,
-    autoSent: false,
-  };
-}
-
-function createInitialNetworkStore(): NetworkStore {
-  const now = '2026-12-27T12:00:00.000Z';
-  const partners = structuredClone(MOCK_PILOT_PARTNERS);
-  const sampleOrder: NetworkOrderRecord = {
-    id: 'NET-2026-501',
-    idempotencyKey: 'mock-seed-501',
-    dataOrigin: 'MOCK_PILOT_DATA',
-    routingMode: 'smart_match',
-    status: 'COMPLETED',
-    customerUserId: 'usr-mock-cust-1',
-    customerName: 'Client Pilote Oujda (MOCK)',
-    customerPhone: '+212600009001',
-    city: 'Oujda',
-    address: 'Avenue Mohammed V, Oujda (donnée fictive)',
-    customerLocation: { lat: 34.684, lng: -1.912 },
-    plate: {
-      format: 'car-front',
-      number: '48120',
-      arabicLetter: 'أ',
-      prefectureCode: 48,
-      quantityMode: 'pair',
-    },
-    fulfillmentService: 'installation',
-    kycRequired: false,
-    kycDocument: null,
-    assignedPartnerId: 'prt-oujda-oriental',
-    assignedPartnerTradeName: 'Atelier Gravure Al-Maghreb (PILOT)',
-    rankedCandidateIds: ['prt-oujda-oriental', 'prt-oujda-elqods'],
-    handoffPin: null,
-    ...(() => {
-      const { salt, hash } = hashSecretScrypt('4812');
-      return { handoffPinHash: hash, handoffPinSalt: salt };
-    })(),
-    pricingSnapshot: {
-      plateManufacturingDh: 176,
-      serviceFeeDh: 35,
-      orderTotalDh: 211,
-      currency: 'MAD',
-      pricingVersion: 1,
-      snapshotHash: deterministicSnapshotHash('NET-2026-501|211|prt-oujda-oriental'),
-      lockedAt: now,
-    },
-    commissionSnapshot: computeImmutableCommissionSnapshot({
-      ledgerId: 'LDG-MOCK-501',
-      orderId: 'NET-2026-501',
-      partnerId: 'prt-oujda-oriental',
-      orderTotalDh: 211,
-      commissionRatePct: 12,
-      lockedAt: now,
-    }),
-    transitionHistory: [
-      { from: null, to: 'REQUESTED', at: now, actor: 'Client Pilote (MOCK)', role: 'customer' },
-      { from: 'REQUESTED', to: 'OFFERED', at: now, actor: 'Smart Match', role: 'system' },
-      { from: 'OFFERED', to: 'ACCEPTED', at: now, actor: 'Atelier Al-Maghreb (MOCK)', role: 'partner' },
-      { from: 'ACCEPTED', to: 'IN_PRODUCTION', at: now, actor: 'Atelier Al-Maghreb (MOCK)', role: 'partner' },
-      { from: 'IN_PRODUCTION', to: 'READY', at: now, actor: 'Atelier Al-Maghreb (MOCK)', role: 'partner' },
-      { from: 'READY', to: 'COMPLETED', at: now, actor: 'Atelier Al-Maghreb (MOCK)', role: 'partner', note: 'Remise confirmée (MOCK)' },
-    ],
-    dispute: null,
-    reviewId: null,
-    createdAt: now,
-    updatedAt: now,
-    completedAt: now,
-  };
-
-  const sampleLedger: CommissionLedgerEntry = {
-    ...sampleOrder.commissionSnapshot!,
-    dataOrigin: 'MOCK_PILOT_DATA',
-    orderRef: sampleOrder.id,
-    partnerTradeName: sampleOrder.assignedPartnerTradeName!,
-    settlementStatus: 'accrued',
-    settledAt: null,
-    settledBy: null,
-    disputeNote: null,
-    createdAt: now,
-  };
-
-  const sampleOffer: DispatchOfferRecord = {
-    id: 'OFR-MOCK-501',
-    orderId: sampleOrder.id,
-    partnerId: 'prt-oujda-oriental',
-    partnerTradeName: sampleOrder.assignedPartnerTradeName!,
-    attemptOrder: 1,
-    rankScore: 91,
-    distanceKm: 0.42,
-    quotedTotalDh: 211,
-    estimatedEtaMinutes: 45,
-    status: 'ACCEPTED',
-    offeredAt: now,
-    expiresAt: '2026-12-27T12:05:00.000Z',
-    respondedAt: now,
-    declineReason: null,
-  };
-
-  return {
-    config: structuredClone(DEFAULT_PILOT_CONFIG),
-    partners,
-    orders: [sampleOrder],
-    offers: [sampleOffer],
-    ledger: [sampleLedger],
-    reviews: [],
-    credentials: [],
-  };
-}
-
-function validLatLng(loc: unknown): { lat: number; lng: number } | null {
-  if (!loc || typeof loc !== 'object') return null;
-  const lat = Number((loc as { lat?: unknown }).lat);
-  const lng = Number((loc as { lng?: unknown }).lng);
-  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
-  if (lat < 20 || lat > 37 || lng < -18 || lng > 0) return null; // Morocco bounds
-  return { lat: Number(lat.toFixed(6)), lng: Number(lng.toFixed(6)) };
-}
-
-function saveBase64DocToVault(params: {
-  base64: string;
-  originalName: string;
-  mimeType: string;
-  prefix: string;
-  allowDisk: boolean;
-  resolveVaultPath: (key: string) => string | null;
-}): { ok: true; storageKey: string; sizeBytes: number; originalName: string } | { ok: false; error: string } {
-  const mime = params.mimeType.trim().toLowerCase();
-  if (!ALLOWED_KYC_MIME_TYPES.includes(mime as (typeof ALLOWED_KYC_MIME_TYPES)[number])) {
-    return { ok: false, error: 'Format non autorisé. Utilisez JPG, PNG ou PDF uniquement.' };
-  }
-  const cleanB64 = params.base64.includes(',') ? params.base64.split(',')[1] : params.base64;
-  const buf = Buffer.from(cleanB64, 'base64');
-  if (buf.length === 0) return { ok: false, error: 'Fichier vide.' };
-  if (buf.length > MAX_KYC_BYTES) {
-    return { ok: false, error: 'Fichier trop volumineux (max 10 Mo).' };
-  }
-  if (!verifyMagicBytes(new Uint8Array(buf.subarray(0, 16)), mime)) {
-    return { ok: false, error: 'Signature binaire (magic bytes) invalide pour ce type MIME.' };
-  }
-  const ext = mime === 'application/pdf' ? '.pdf' : mime === 'image/png' ? '.png' : '.jpg';
-  const storageKey = `${params.prefix}-${crypto.randomUUID()}${ext}`;
-  if (params.allowDisk) {
-    const dest = params.resolveVaultPath(storageKey);
-    if (!dest) return { ok: false, error: 'Chemin coffre-fort invalide.' };
-    fs.writeFileSync(dest, buf);
-  }
-  return {
-    ok: true,
-    storageKey,
-    sizeBytes: buf.length,
-    originalName: path.basename(params.originalName || `doc${ext}`).slice(0, 120),
-  };
-}
+export type { NetworkStore, PartnerNetworkMountDeps };
 
 export function mountPartnerNetworkRoutes(deps: PartnerNetworkMountDeps) {
   const {
@@ -277,262 +60,15 @@ export function mountPartnerNetworkRoutes(deps: PartnerNetworkMountDeps) {
     isAdminTokenActive,
   } = deps;
 
-  const stripOrderSecrets = (order: NetworkOrderRecord): Omit<NetworkOrderRecord, 'handoffPinHash' | 'handoffPinSalt'> => {
-    const { handoffPinHash: _h, handoffPinSalt: _s, ...safe } = order;
-    return safe;
-  };
-
-  const storePath = path.resolve(dataDir, 'network-store.json');
-  let netStore: NetworkStore = createInitialNetworkStore();
-
-  if (allowDisk && fs.existsSync(storePath)) {
-    try {
-      const parsed = JSON.parse(fs.readFileSync(storePath, 'utf8')) as Partial<NetworkStore>;
-      if (parsed && Array.isArray(parsed.partners) && Array.isArray(parsed.orders)) {
-        netStore = {
-          ...netStore,
-          ...parsed,
-          offers: Array.isArray(parsed.offers) ? parsed.offers : [],
-          ledger: Array.isArray(parsed.ledger) ? parsed.ledger : [],
-          reviews: Array.isArray(parsed.reviews) ? parsed.reviews : [],
-          credentials: Array.isArray(parsed.credentials) ? parsed.credentials : [],
-        };
-      }
-    } catch {
-      // Keep clean initial mock pilot store
-    }
-  }
-
-  function persist() {
-    if (!allowDisk) return;
-    fs.writeFileSync(storePath, JSON.stringify(netStore, null, 2), 'utf8');
-  }
-
-  interface NetReq extends Request {
-    netSession?: NetworkSessionPayload;
-  }
-
+  const netStore: NetworkStore = loadNetworkStore(dataDir, allowDisk);
+  const persist = () => persistNetworkStore(dataDir, allowDisk, netStore);
   const pinLimiter = new PinAttemptLimiter(5, 15 * 60 * 1000);
+  const requireNetworkAuth = createRequireNetworkAuth({
+    netStore,
+    verifyToken,
+    isAdminTokenActive,
+  });
 
-  function requireNetworkAuth(roles?: NetworkUserRole[]) {
-    return async (req: NetReq, res: Response, next: NextFunction) => {
-      const header = req.headers.authorization ?? '';
-      const match = header.match(/^Bearer\s+(.+)$/i);
-      if (!match) {
-        res.status(401).json({ error: 'Authentification requise.' });
-        return;
-      }
-      const raw = await verifyToken<NetworkSessionPayload & { role?: string }>(match[1]);
-      if (!raw) {
-        res.status(401).json({ error: 'Session invalide ou expirée.' });
-        return;
-      }
-      // Accept main admin tokens from /api/auth/login or /api/auth/setup
-      if (raw.typ !== 'network' && raw.role === 'admin' && isAdminTokenActive(raw)) {
-        const mapped: NetworkSessionPayload = {
-          sub: raw.sub,
-          email: raw.email,
-          displayName: raw.displayName,
-          role: 'admin',
-          partnerId: null,
-          typ: 'admin',
-          exp: raw.exp,
-        };
-        if (roles && !roles.includes(mapped.role)) {
-          res.status(403).json({ error: 'Permission insuffisante.' });
-          return;
-        }
-        req.netSession = mapped;
-        next();
-        return;
-      }
-
-      if (raw.typ !== 'network') {
-        res.status(403).json({ error: 'Rôle insuffisant pour le réseau partenaire.' });
-        return;
-      }
-      if (roles && !roles.includes(raw.role)) {
-        res.status(403).json({ error: `Permission insuffisante (rôle : ${raw.role}).` });
-        return;
-      }
-      if (raw.role === 'partner') {
-        const partner = netStore.partners.find((p) => p.id === raw.partnerId);
-        if (!partner) {
-          res.status(403).json({ error: 'Compte partenaire introuvable.' });
-          return;
-        }
-      }
-      req.netSession = raw;
-      next();
-    };
-  }
-
-  function createOfferForOrder(
-    order: NetworkOrderRecord,
-    candidateIds: string[],
-    attemptOrder: number,
-    nowMs: number = Date.now()
-  ): DispatchOfferRecord | null {
-    const maxIdx = Math.min(candidateIds.length, netStore.config.maxCascadeAttempts);
-    let chosenPartner: PartnerRecord | null = null;
-    let chosenAttempt = attemptOrder;
-    let chosenQuote: ReturnType<typeof computePartnerQuote> = null;
-
-    for (let idx = attemptOrder - 1; idx < maxIdx; idx++) {
-      const pid = candidateIds[idx];
-      if (!pid) continue;
-      const partner = netStore.partners.find((p) => p.id === pid);
-      if (
-        !partner ||
-        partner.status !== 'ACTIVE_PARTNER' ||
-        partner.dispatchPaused ||
-        !partner.isOpenManual ||
-        partner.todayOrderCount >= partner.dailyCapacity
-      ) {
-        continue;
-      }
-      const quote = computePartnerQuote(
-        partner,
-        order.plate.format,
-        order.plate.quantityMode,
-        order.fulfillmentService
-      );
-      if (!quote) continue;
-      chosenPartner = partner;
-      chosenAttempt = idx + 1;
-      chosenQuote = quote;
-      break;
-    }
-
-    if (!chosenPartner || !chosenQuote) return null;
-    const partner = chosenPartner;
-    const quote = chosenQuote;
-    attemptOrder = chosenAttempt;
-
-    const dist = order.customerLocation
-      ? haversineDistanceKm(order.customerLocation, partner.location)
-      : 0;
-    const ttlMs = Math.max(30, netStore.config.defaultOfferTtlSeconds) * 1000;
-    const offeredAt = new Date(nowMs).toISOString();
-    const expiresAt = new Date(nowMs + ttlMs).toISOString();
-
-    const offer: DispatchOfferRecord = {
-      id: `OFR-${crypto.randomBytes(3).toString('hex').toUpperCase()}`,
-      orderId: order.id,
-      partnerId: partner.id,
-      partnerTradeName: partner.tradeName,
-      attemptOrder,
-      rankScore: Math.max(50, 96 - (attemptOrder - 1) * 7),
-      distanceKm: dist,
-      quotedTotalDh: quote.totalDh,
-      estimatedEtaMinutes: quote.etaMinutes,
-      status: 'OFFERED',
-      offeredAt,
-      expiresAt,
-      respondedAt: null,
-      declineReason: null,
-    };
-    netStore.offers.unshift(offer);
-    order.status = 'OFFERED';
-    order.assignedPartnerId = null;
-    order.assignedPartnerTradeName = null;
-    order.updatedAt = offeredAt;
-    order.transitionHistory.push({
-      from: 'REQUESTED',
-      to: 'OFFERED',
-      at: offeredAt,
-      actor: 'Dispatch BLAKTY',
-      role: 'system',
-      note: `Offre #${attemptOrder} proposée à ${partner.tradeName} (expiration ${netStore.config.defaultOfferTtlSeconds}s).`,
-    });
-    return offer;
-  }
-
-  function sweepExpiredOffers(nowMs: number = Date.now()) {
-    let changed = false;
-    const openOffers = netStore.offers.filter(
-      (o) => o.status === 'OFFERED' && new Date(o.expiresAt).getTime() <= nowMs
-    );
-    for (const offer of openOffers) {
-      offer.status = 'EXPIRED';
-      offer.respondedAt = new Date(nowMs).toISOString();
-      changed = true;
-      const order = netStore.orders.find((ord) => ord.id === offer.orderId);
-      if (!order || order.status !== 'OFFERED') continue;
-      order.transitionHistory.push({
-        from: 'OFFERED',
-        to: 'EXPIRED',
-        at: new Date(nowMs).toISOString(),
-        actor: 'Horloge Dispatch',
-        role: 'system',
-        note: `Offre #${offer.attemptOrder} (${offer.partnerTradeName}) expirée automatiquement.`,
-      });
-      // Cascade to next eligible candidate
-      const nextAttempt = offer.attemptOrder + 1;
-      const nextOffer = createOfferForOrder(order, order.rankedCandidateIds, nextAttempt, nowMs);
-      if (!nextOffer) {
-        order.status = 'EXPIRED';
-        order.updatedAt = new Date(nowMs).toISOString();
-        order.transitionHistory.push({
-          from: 'EXPIRED',
-          to: 'EXPIRED',
-          at: new Date(nowMs).toISOString(),
-          actor: 'Horloge Dispatch',
-          role: 'system',
-          note: 'Aucun autre partenaire éligible disponible pour la cascade.',
-        });
-      }
-    }
-    if (changed) persist();
-    return changed;
-  }
-
-  /** Idempotently appends one immutable commission_ledger entry upon order completion. */
-  function lockLedgerOnce(order: NetworkOrderRecord, actor: string): CommissionLedgerEntry | null {
-    if (!order.assignedPartnerId) return null;
-    const existing = netStore.ledger.find((l) => l.orderId === order.id);
-    if (existing) {
-      order.commissionSnapshot = existing;
-      return existing;
-    }
-    const partner = netStore.partners.find((p) => p.id === order.assignedPartnerId);
-    const rate = partner?.commissionRatePct ?? netStore.config.defaultCommissionRatePct;
-    const lockedAt = new Date().toISOString();
-    const ledgerId = `LDG-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
-    const snap = computeImmutableCommissionSnapshot({
-      ledgerId,
-      orderId: order.id,
-      partnerId: order.assignedPartnerId,
-      orderTotalDh: order.pricingSnapshot.orderTotalDh,
-      commissionRatePct: rate,
-      lockedAt,
-    });
-    const entry: CommissionLedgerEntry = {
-      ...snap,
-      dataOrigin: order.dataOrigin,
-      orderRef: order.id,
-      partnerTradeName: order.assignedPartnerTradeName ?? partner?.tradeName ?? 'Atelier',
-      settlementStatus: 'accrued',
-      settledAt: null,
-      settledBy: null,
-      disputeNote: null,
-      createdAt: lockedAt,
-    };
-    netStore.ledger.unshift(entry);
-    order.commissionSnapshot = snap;
-    recordAudit({
-      actor,
-      role: 'system',
-      category: 'pricing',
-      action: 'Snapshot commission verrouillé',
-      target: order.id,
-      details: `Commission ${snap.commissionRatePct}% (${snap.commissionAmountDh} DH), net partenaire ${snap.partnerPayoutDh} DH (hash ${snap.snapshotHash}).`,
-      severity: 'info',
-    });
-    return entry;
-  }
-
-  // ---- PUBLIC BROWSE (NO CARTE GRISE REQUIRED TO SEARCH PARTNERS) ----
   app.get('/api/network/config', (_req, res) => {
     res.json({ config: netStore.config });
   });
@@ -854,7 +390,7 @@ export function mountPartnerNetworkRoutes(deps: PartnerNetworkMountDeps) {
 
   // ---- CUSTOMER 3-WAY ORDER CREATION & DISPATCH ----
   app.post('/api/network/orders', async (req: NetReq, res) => {
-    sweepExpiredOffers();
+    sweepExpiredOffers(netStore, persist);
     const body = req.body ?? {};
     const idempotencyKey = String(req.headers['idempotency-key'] ?? body.idempotencyKey ?? '').trim() || `idem-${crypto.randomUUID()}`;
     const existing = netStore.orders.find((o) => o.idempotencyKey === idempotencyKey);
@@ -1044,7 +580,7 @@ export function mountPartnerNetworkRoutes(deps: PartnerNetworkMountDeps) {
 
     let initialOffer: DispatchOfferRecord | null = null;
     if (routingMode !== 'direct_blakty' && order.rankedCandidateIds.length > 0) {
-      initialOffer = createOfferForOrder(order, order.rankedCandidateIds, 1);
+      initialOffer = createOfferForOrder(netStore, order, order.rankedCandidateIds, 1);
     }
 
     persist();
@@ -1090,7 +626,7 @@ export function mountPartnerNetworkRoutes(deps: PartnerNetworkMountDeps) {
   });
 
   app.get('/api/network/orders/mine', requireNetworkAuth(['customer', 'admin']), (req: NetReq, res) => {
-    sweepExpiredOffers();
+    sweepExpiredOffers(netStore, persist);
     const list =
       req.netSession!.role === 'admin'
         ? netStore.orders
@@ -1140,7 +676,7 @@ export function mountPartnerNetworkRoutes(deps: PartnerNetworkMountDeps) {
   });
 
   app.post('/api/network/orders/:id/advance-cascade', async (req, res) => {
-    const expiredChanged = sweepExpiredOffers();
+    const expiredChanged = sweepExpiredOffers(netStore, persist);
     const order = netStore.orders.find((o) => o.id === req.params.id);
     if (!order) {
       res.status(404).json({ error: 'Commande introuvable.' });
@@ -1293,7 +829,7 @@ export function mountPartnerNetworkRoutes(deps: PartnerNetworkMountDeps) {
 
   // ---- ESPACE GRAVEUR (STRICTLY PARTNER-SCOPED RBAC) ----
   app.get('/api/partner/me', requireNetworkAuth(['partner']), (req: NetReq, res) => {
-    sweepExpiredOffers();
+    sweepExpiredOffers(netStore, persist);
     const partner = netStore.partners.find((p) => p.id === req.netSession!.partnerId)!;
     const myOffers = netStore.offers.filter((o) => o.partnerId === partner.id && o.status === 'OFFERED');
     const myOrders = netStore.orders.filter((o) => o.assignedPartnerId === partner.id);
@@ -1364,7 +900,7 @@ export function mountPartnerNetworkRoutes(deps: PartnerNetworkMountDeps) {
   });
 
   app.get('/api/partner/offers', requireNetworkAuth(['partner']), (req: NetReq, res) => {
-    sweepExpiredOffers();
+    sweepExpiredOffers(netStore, persist);
     const myId = req.netSession!.partnerId!;
     const offers = netStore.offers
       .filter((o) => o.partnerId === myId)
@@ -1383,7 +919,7 @@ export function mountPartnerNetworkRoutes(deps: PartnerNetworkMountDeps) {
   });
 
   app.post('/api/partner/offers/:offerId/respond', requireNetworkAuth(['partner']), (req: NetReq, res) => {
-    sweepExpiredOffers();
+    sweepExpiredOffers(netStore, persist);
     const offer = netStore.offers.find((o) => o.id === req.params.offerId);
     if (!offer) {
       res.status(404).json({ error: 'Offre introuvable.' });
@@ -1466,7 +1002,7 @@ export function mountPartnerNetworkRoutes(deps: PartnerNetworkMountDeps) {
       note: `Offre #${offer.attemptOrder} refusée : ${reason}`,
     });
 
-    const nextOffer = createOfferForOrder(order, order.rankedCandidateIds, offer.attemptOrder + 1);
+    const nextOffer = createOfferForOrder(netStore, order, order.rankedCandidateIds, offer.attemptOrder + 1);
     if (!nextOffer) {
       order.status = 'EXPIRED';
       order.updatedAt = nowIso;
@@ -1543,7 +1079,7 @@ export function mountPartnerNetworkRoutes(deps: PartnerNetworkMountDeps) {
     let ledgerEntry: CommissionLedgerEntry | null = null;
     if (nextStatus === 'COMPLETED') {
       order.completedAt = nowIso;
-      ledgerEntry = lockLedgerOnce(order, req.netSession!.displayName);
+      ledgerEntry = lockLedgerOnce(netStore, recordAudit, order, req.netSession!.displayName);
     }
 
     persist();
@@ -1663,7 +1199,7 @@ export function mountPartnerNetworkRoutes(deps: PartnerNetworkMountDeps) {
   });
 
   app.get('/api/admin/network/orders', requireNetworkAuth(['admin']), (_req, res) => {
-    sweepExpiredOffers();
+    sweepExpiredOffers(netStore, persist);
     res.json({ orders: netStore.orders.map(stripOrderSecrets), offers: netStore.offers });
   });
 
@@ -1755,7 +1291,7 @@ export function mountPartnerNetworkRoutes(deps: PartnerNetworkMountDeps) {
     });
     if (order.status === 'COMPLETED') {
       if (!order.completedAt) order.completedAt = nowIso;
-      lockLedgerOnce(order, req.netSession!.displayName);
+      lockLedgerOnce(netStore, recordAudit, order, req.netSession!.displayName);
     }
     const ldg = netStore.ledger.find((l) => l.orderId === order.id);
     if (ldg) {
@@ -1873,3 +1409,4 @@ export function mountPartnerNetworkRoutes(deps: PartnerNetworkMountDeps) {
 
   return { netStore, sweepExpiredOffers };
 }
+
