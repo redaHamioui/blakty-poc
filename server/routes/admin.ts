@@ -2,7 +2,6 @@
  * Admin governance routes: pricing, settings, accounts, orders, KYC vault, audit, and CSV exports.
  */
 import crypto from "node:crypto";
-import fs from "node:fs";
 import path from "node:path";
 import type { Express, RequestHandler } from "express";
 import {
@@ -39,7 +38,7 @@ export function mountAdminRoutes(
     getNetStore: () => NetworkStore | null;
   }
 ) {
-  const { store, allowDisk, recordAudit, signToken, verifyToken, resolveVaultPath } = ctx;
+  const { store, repos, recordAudit, signToken, verifyToken, resolveVaultPath } = ctx;
   app.get('/api/admin/pricing', requireAuth, (_req, res) => {
     res.json({ pricing: store.pricing });
   });
@@ -420,7 +419,7 @@ export function mountAdminRoutes(
   });
 
   // Private KYC upload (for testing / operator re-upload)
-  app.post('/api/admin/orders/:id/kyc/upload', requireAuth, requireRoles(['admin', 'operator_kyc']), (req: AuthRequest, res) => {
+  app.post('/api/admin/orders/:id/kyc/upload', requireAuth, requireRoles(['admin', 'operator_kyc']), async (req: AuthRequest, res) => {
     const order = store.orders.find((o) => o.id === req.params.id);
     if (!order) {
       res.status(404).json({ error: 'Commande introuvable.' });
@@ -449,9 +448,7 @@ export function mountAdminRoutes(
       res.status(400).json({ error: 'Nom de stockage refusé.' });
       return;
     }
-    if (allowDisk) {
-      fs.writeFileSync(dest, bytes);
-    }
+    await repos.vault.writeFile(dest, bytes);
     const nowIso = new Date().toISOString();
     order.kycDocument = {
       id: `kyc-${crypto.randomBytes(6).toString('hex')}`,
@@ -565,7 +562,7 @@ export function mountAdminRoutes(
       return;
     }
     const resolved = resolveVaultPath(payload.storageKey);
-    if (!resolved || !allowDisk || !fs.existsSync(resolved)) {
+    if (!resolved || !(await repos.vault.exists(resolved))) {
       res.setHeader('Content-Type', 'text/plain; charset=utf-8');
       res.setHeader('Cache-Control', 'private, no-store');
       res.send(
@@ -626,15 +623,15 @@ export function mountAdminRoutes(
   });
 
   // Purge / archive KYC document (Admin only)
-  app.post('/api/admin/orders/:id/kyc/purge', requireAuth, requireRoles(['admin']), (req: AuthRequest, res) => {
+  app.post('/api/admin/orders/:id/kyc/purge', requireAuth, requireRoles(['admin']), async (req: AuthRequest, res) => {
     const order = store.orders.find((o) => o.id === req.params.id);
     if (!order || !order.kycDocument) {
       res.status(404).json({ error: 'Document introuvable.' });
       return;
     }
     const resolved = resolveVaultPath(order.kycDocument.storageKey);
-    if (allowDisk && resolved && fs.existsSync(resolved)) {
-      fs.unlinkSync(resolved);
+    if (resolved) {
+      await repos.vault.deleteFile(resolved);
     }
     const nowIso = new Date().toISOString();
     order.kycDocument.status = 'deleted';

@@ -44,6 +44,7 @@ export function createBlaktyApp(options: BlaktyServerOptions = {}) {
   const { cgStore } = mountCarteGriseRoutes({
     app,
     allowDisk: ctx.allowDisk,
+    repos: ctx.repos,
     signToken: ctx.signToken,
     verifyToken: ctx.verifyToken,
     isAdminTokenActive: ctx.isAdminTokenActive,
@@ -60,6 +61,7 @@ export function createBlaktyApp(options: BlaktyServerOptions = {}) {
     dataDir: ctx.dataDir,
     vaultDir: ctx.vaultDir,
     allowDisk: ctx.allowDisk,
+    repos: ctx.repos,
     allowPilotDemoAuth: ctx.allowPilotDemoAuth,
     signToken: ctx.signToken,
     verifyToken: ctx.verifyToken,

@@ -50,8 +50,8 @@ export type { NetworkStore, PartnerNetworkMountDeps };
 export function mountPartnerNetworkRoutes(deps: PartnerNetworkMountDeps) {
   const {
     app,
-    dataDir,
     allowDisk,
+    repos,
     allowPilotDemoAuth,
     signToken,
     verifyToken,
@@ -60,8 +60,8 @@ export function mountPartnerNetworkRoutes(deps: PartnerNetworkMountDeps) {
     isAdminTokenActive,
   } = deps;
 
-  const netStore: NetworkStore = loadNetworkStore(dataDir, allowDisk);
-  const persist = () => persistNetworkStore(dataDir, allowDisk, netStore);
+  const netStore: NetworkStore = loadNetworkStore(repos);
+  const persist = () => persistNetworkStore(repos, netStore);
   const pinLimiter = new PinAttemptLimiter(5, 15 * 60 * 1000);
   const requireNetworkAuth = createRequireNetworkAuth({
     netStore,
@@ -144,13 +144,14 @@ export function mountPartnerNetworkRoutes(deps: PartnerNetworkMountDeps) {
 
     const docs: PartnerRecord['verificationDocs'] = [];
     if (body.verificationDoc?.base64 && body.verificationDoc?.mimeType) {
-      const saved = saveBase64DocToVault({
+      const saved = await saveBase64DocToVault({
         base64: String(body.verificationDoc.base64),
         originalName: String(body.verificationDoc.fileName ?? 'justificatif-atelier'),
         mimeType: String(body.verificationDoc.mimeType),
         prefix: 'pdoc',
         allowDisk,
         resolveVaultPath,
+        writeVaultFile: repos.vault.writeFile,
       });
       if (!saved.ok) {
         res.status(400).json({ error: saved.error });
@@ -486,13 +487,14 @@ export function mountPartnerNetworkRoutes(deps: PartnerNetworkMountDeps) {
     // Optional private KYC document upload (never required to browse partners!)
     let kycDoc: NetworkOrderRecord['kycDocument'] = null;
     if (body.kycDocument?.base64 && body.kycDocument?.mimeType) {
-      const saved = saveBase64DocToVault({
+      const saved = await saveBase64DocToVault({
         base64: String(body.kycDocument.base64),
         originalName: String(body.kycDocument.fileName ?? 'carte-grise'),
         mimeType: String(body.kycDocument.mimeType),
         prefix: 'netkyc',
         allowDisk,
         resolveVaultPath,
+        writeVaultFile: repos.vault.writeFile,
       });
       if (!saved.ok) {
         res.status(400).json({ error: saved.error });

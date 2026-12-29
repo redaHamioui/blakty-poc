@@ -2,9 +2,9 @@
  * Carte Grise dossier seeding, file validation, and private vault storage helpers.
  */
 import crypto from 'node:crypto';
-import fs from 'node:fs';
 import path from 'node:path';
 import type { Express, RequestHandler } from 'express';
+import type { PersistenceRepositories } from '../persistence/index.ts';
 import {
   ALLOW_REGULATORY_OVERRIDE,
   computeManualFieldDiffs,
@@ -32,6 +32,7 @@ export interface CarteGriseStore {
 export interface CarteGriseRouteDeps {
   app: Express;
   allowDisk: boolean;
+  repos: PersistenceRepositories;
   allowRegulatoryOverride?: boolean;
   signToken: (payload: object) => Promise<string>;
   verifyToken: <T extends object>(token: string) => Promise<T | null>;
@@ -302,13 +303,13 @@ export function buildSeedDossiers(retentionDays: number): CarteGriseDossier[] {
 }
 
 
-export function persistPrivateFile(
+export async function persistPrivateFile(
   dossierId: string,
   side: CarteGriseSide,
   payload: UploadedFilePayload,
   version: number,
-  deps: Pick<CarteGriseRouteDeps, "allowDisk" | "resolveVaultPath" | "getRetentionDays">
-): { ok: true; record: CarteGriseFileRecord } | { ok: false; error: string } {
+  deps: Pick<CarteGriseRouteDeps, "allowDisk" | "resolveVaultPath" | "getRetentionDays" | "repos">
+): Promise<{ ok: true; record: CarteGriseFileRecord } | { ok: false; error: string }> {
   const mimeType = String(payload.mimeType ?? "").toLowerCase();
   const originalName = path.basename(String(payload.fileName ?? `carte-grise-${side}`)).slice(0, 120);
   const b64 = String(payload.contentBase64 ?? "").replace(/^data:[^;]+;base64,/, "");
@@ -331,7 +332,7 @@ export function persistPrivateFile(
     return { ok: false, error: "Clé de stockage privée refusée." };
   }
   if (deps.allowDisk) {
-    fs.writeFileSync(resolved, bytes);
+    await deps.repos.vault.writeFile(resolved, bytes);
   }
 
   const nowIso = new Date().toISOString();

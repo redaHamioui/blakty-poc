@@ -1,8 +1,7 @@
 /**
  * Partner network JSON-backed store initialization, loading, and persistence.
  */
-import fs from "node:fs";
-import path from "node:path";
+import type { PersistenceRepositories } from "../persistence/index.ts";
 import { hashSecretScrypt } from "../security.ts";
 import {
   DEFAULT_PILOT_CONFIG,
@@ -146,31 +145,10 @@ export function createInitialNetworkStore(): NetworkStore {
 }
 
 
-export function loadNetworkStore(dataDir: string, allowDisk: boolean): NetworkStore {
-  let netStore: NetworkStore = createInitialNetworkStore();
-  const storePath = path.resolve(dataDir, "network-store.json");
-  if (allowDisk && fs.existsSync(storePath)) {
-    try {
-      const parsed = JSON.parse(fs.readFileSync(storePath, "utf8")) as Partial<NetworkStore>;
-      if (parsed && Array.isArray(parsed.partners) && Array.isArray(parsed.orders)) {
-        netStore = {
-          ...netStore,
-          ...parsed,
-          offers: Array.isArray(parsed.offers) ? parsed.offers : [],
-          ledger: Array.isArray(parsed.ledger) ? parsed.ledger : [],
-          reviews: Array.isArray(parsed.reviews) ? parsed.reviews : [],
-          credentials: Array.isArray(parsed.credentials) ? parsed.credentials : [],
-        };
-      }
-    } catch {
-      // Keep clean initial mock pilot store
-    }
-  }
-  return netStore;
+export function loadNetworkStore(repos: PersistenceRepositories): NetworkStore {
+  return repos.partners.load();
 }
 
-export function persistNetworkStore(dataDir: string, allowDisk: boolean, netStore: NetworkStore): void {
-  if (!allowDisk) return;
-  const storePath = path.resolve(dataDir, "network-store.json");
-  fs.writeFileSync(storePath, JSON.stringify(netStore, null, 2), "utf8");
+export function persistNetworkStore(repos: PersistenceRepositories, netStore: NetworkStore): void {
+  repos.partners.persist(netStore);
 }

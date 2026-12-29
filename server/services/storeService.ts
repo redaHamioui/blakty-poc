@@ -2,8 +2,9 @@
  * Store initialization, JSON persistence, audit logging, and vault path resolution service.
  */
 import crypto from "node:crypto";
-import fs from "node:fs";
 import path from "node:path";
+import { createPersistenceAdapter } from "../persistence/index.ts";
+import { createInitialNetworkStore } from "../partnerNetwork/repository.ts";
 import {
   JwtTokenService,
   hashSecretScrypt,
@@ -287,7 +288,6 @@ export function createStoreContext(options: BlaktyServerOptions = {}) {
   const isProd = process.env.NODE_ENV === "production";
   const dataDir = path.resolve(options.dataDir ?? path.join(process.cwd(), ".blakty-data"));
   const vaultDir = path.resolve(dataDir, "kyc-vault");
-  const storePath = path.resolve(dataDir, "store.json");
   const allowDisk = !options.allowInMemoryOnly;
 
   const rawSessionSecret = (options.sessionSecret ?? process.env.SESSION_SECRET ?? "").trim();
@@ -317,9 +317,13 @@ export function createStoreContext(options: BlaktyServerOptions = {}) {
     options.enableBootstrap ??
     (!isProd || process.env.ENABLE_BOOTSTRAP === "true");
 
-  if (allowDisk) {
-    fs.mkdirSync(vaultDir, { recursive: true });
-  }
+  const repos = createPersistenceAdapter({
+    dataDir,
+    vaultDir,
+    allowDisk,
+    initialNetworkStoreFactory: createInitialNetworkStore,
+  });
+  repos.vault.ensureDir();
 
   function createInitialStore(): ServerStore {
     const pricing = structuredClone(DEFAULT_EXTENDED_PRICING);
@@ -377,27 +381,10 @@ export function createStoreContext(options: BlaktyServerOptions = {}) {
     };
   }
 
-  let store: ServerStore = createInitialStore();
-  if (allowDisk && fs.existsSync(storePath)) {
-    try {
-      const parsed = JSON.parse(fs.readFileSync(storePath, 'utf8')) as Partial<ServerStore>;
-      if (parsed && parsed.pricing && parsed.settings && Array.isArray(parsed.orders)) {
-        store = {
-          ...store,
-          ...parsed,
-          accounts: Array.isArray(parsed.accounts) ? parsed.accounts : store.accounts,
-          credentials: Array.isArray(parsed.credentials) ? parsed.credentials : [],
-          auditLogs: Array.isArray(parsed.auditLogs) ? parsed.auditLogs : store.auditLogs,
-        };
-      }
-    } catch {
-      // Keep clean initial store if corrupt
-    }
-  }
+  const store: ServerStore = repos.admin.load(createInitialStore);
 
   function persistStore() {
-    if (!allowDisk) return;
-    fs.writeFileSync(storePath, JSON.stringify(store, null, 2), 'utf8');
+    repos.admin.persist(store);
   }
 
   function recordAudit(entry: Omit<ServerAuditEntry, 'id' | 'timestamp'>) {
@@ -444,6 +431,7 @@ export function createStoreContext(options: BlaktyServerOptions = {}) {
     allowPilotDemoAuth,
     enableBootstrap,
     store,
+    repos,
     jwtService,
     persistStore,
     recordAudit,

@@ -2,7 +2,6 @@
  * Carte Grise HTTP router mounting customer dossier and admin verification endpoints.
  */
 import crypto from "node:crypto";
-import fs from "node:fs";
 import {
   ALLOW_REGULATORY_OVERRIDE,
   buildSeparatedOrderParties,
@@ -39,6 +38,7 @@ export function mountCarteGriseRoutes(deps: CarteGriseRouteDeps): { cgStore: Car
   const {
     app,
     allowDisk,
+    repos,
     allowRegulatoryOverride = ALLOW_REGULATORY_OVERRIDE,
     signToken,
     verifyToken,
@@ -65,7 +65,7 @@ export function mountCarteGriseRoutes(deps: CarteGriseRouteDeps): { cgStore: Car
     }
 
     const dossierId = `CG-${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
-    const rectoSaved = persistPrivateFile(dossierId, 'recto', rectoPayload, 1, { allowDisk, resolveVaultPath, getRetentionDays });
+    const rectoSaved = await persistPrivateFile(dossierId, 'recto', rectoPayload, 1, { allowDisk, resolveVaultPath, getRetentionDays, repos });
     if (!rectoSaved.ok) {
       res.status(400).json({ error: rectoSaved.error });
       return;
@@ -73,7 +73,7 @@ export function mountCarteGriseRoutes(deps: CarteGriseRouteDeps): { cgStore: Car
 
     let versoRecord: CarteGriseFileRecord | null = null;
     if (versoPayload?.contentBase64 && versoPayload?.mimeType) {
-      const versoSaved = persistPrivateFile(dossierId, 'verso', versoPayload, 1, { allowDisk, resolveVaultPath, getRetentionDays });
+      const versoSaved = await persistPrivateFile(dossierId, 'verso', versoPayload, 1, { allowDisk, resolveVaultPath, getRetentionDays, repos });
       if (!versoSaved.ok) {
         res.status(400).json({ error: versoSaved.error });
         return;
@@ -212,7 +212,7 @@ export function mountCarteGriseRoutes(deps: CarteGriseRouteDeps): { cgStore: Car
     }
 
     const prevVersion = (side === 'recto' ? current.rectoFile?.version : current.versoFile?.version) ?? 0;
-    const saved = persistPrivateFile(current.id, side, filePayload, prevVersion + 1, { allowDisk, resolveVaultPath, getRetentionDays });
+    const saved = await persistPrivateFile(current.id, side, filePayload, prevVersion + 1, { allowDisk, resolveVaultPath, getRetentionDays, repos });
     if (!saved.ok) {
       res.status(400).json({ error: saved.error });
       return;
@@ -461,7 +461,7 @@ export function mountCarteGriseRoutes(deps: CarteGriseRouteDeps): { cgStore: Car
     '/api/admin/vehicle-documents/:id/transition',
     requireAuth,
     requireRoles(['admin', 'operator_kyc']),
-    (req: CarteGriseSessionReq, res) => {
+    async (req: CarteGriseSessionReq, res) => {
       const dossier = cgStore.dossiers.find((d) => d.id === req.params.id);
       if (!dossier) {
         res.status(404).json({ error: 'Dossier introuvable.' });
@@ -530,7 +530,7 @@ export function mountCarteGriseRoutes(deps: CarteGriseRouteDeps): { cgStore: Car
     '/api/admin/vehicle-documents/:id/purge',
     requireAuth,
     requireRoles(['admin']),
-    (req: CarteGriseSessionReq, res) => {
+    async (req: CarteGriseSessionReq, res) => {
       const dossier = cgStore.dossiers.find((d) => d.id === req.params.id);
       if (!dossier) {
         res.status(404).json({ error: 'Dossier introuvable.' });
@@ -542,8 +542,8 @@ export function mountCarteGriseRoutes(deps: CarteGriseRouteDeps): { cgStore: Car
       );
       for (const f of allFiles) {
         const resolved = resolveVaultPath(f.storageKey);
-        if (allowDisk && resolved && fs.existsSync(resolved)) {
-          fs.unlinkSync(resolved);
+        if (allowDisk && resolved) {
+          await repos.vault.deleteFile(resolved);
         }
         f.purgedAt = nowIso;
       }

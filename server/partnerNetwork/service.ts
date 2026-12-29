@@ -2,9 +2,9 @@
  * Partner network business helpers: credentials, vault uploads, dispatch cascade, and commission ledger.
  */
 import crypto from "node:crypto";
-import fs from "node:fs";
 import path from "node:path";
 import type { Express } from "express";
+import type { PersistenceRepositories } from "../persistence/index.ts";
 import {
   ALLOWED_KYC_MIME_TYPES,
   MAX_KYC_BYTES,
@@ -28,6 +28,7 @@ export interface PartnerNetworkMountDeps {
   dataDir: string;
   vaultDir: string;
   allowDisk: boolean;
+  repos: PersistenceRepositories;
   allowPilotDemoAuth: boolean;
   signToken: (payload: object) => Promise<string>;
   verifyToken: <T extends object>(token: string) => Promise<T | null>;
@@ -88,14 +89,15 @@ export function validLatLng(loc: unknown): { lat: number; lng: number } | null {
   return { lat: Number(lat.toFixed(6)), lng: Number(lng.toFixed(6)) };
 }
 
-export function saveBase64DocToVault(params: {
+export async function saveBase64DocToVault(params: {
   base64: string;
   originalName: string;
   mimeType: string;
   prefix: string;
   allowDisk: boolean;
   resolveVaultPath: (key: string) => string | null;
-}): { ok: true; storageKey: string; sizeBytes: number; originalName: string } | { ok: false; error: string } {
+  writeVaultFile?: (dest: string, bytes: Buffer) => Promise<void>;
+}): Promise<{ ok: true; storageKey: string; sizeBytes: number; originalName: string } | { ok: false; error: string }> {
   const mime = params.mimeType.trim().toLowerCase();
   if (!ALLOWED_KYC_MIME_TYPES.includes(mime as (typeof ALLOWED_KYC_MIME_TYPES)[number])) {
     return { ok: false, error: 'Format non autorisé. Utilisez JPG, PNG ou PDF uniquement.' };
@@ -114,7 +116,9 @@ export function saveBase64DocToVault(params: {
   if (params.allowDisk) {
     const dest = params.resolveVaultPath(storageKey);
     if (!dest) return { ok: false, error: 'Chemin coffre-fort invalide.' };
-    fs.writeFileSync(dest, buf);
+    if (params.writeVaultFile) {
+      await params.writeVaultFile(dest, buf);
+    }
   }
   return {
     ok: true,

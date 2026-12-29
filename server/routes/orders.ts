@@ -2,7 +2,6 @@
  * Public pricing quote and direct customer order creation routes.
  */
 import crypto from "node:crypto";
-import fs from "node:fs";
 import path from "node:path";
 import type { Express } from "express";
 import { evaluatePlateCompliance } from "../../packages/contracts/compliance.ts";
@@ -18,7 +17,7 @@ import { computeServerKycRequired, generateOrderId } from "../security.ts";
 import type { StoreContext } from "../services/storeService.ts";
 
 export function mountOrdersRoutes(app: Express, ctx: StoreContext) {
-  const { store, allowDisk, resolveVaultPath, recordAudit } = ctx;
+  const { store, repos, resolveVaultPath, recordAudit } = ctx;
   app.get('/api/pricing/public', (_req, res) => {
     res.json({
       version: store.pricing.version,
@@ -62,7 +61,7 @@ export function mountOrdersRoutes(app: Express, ctx: StoreContext) {
   });
 
   // Public order creation — server ALWAYS recalculates & locks immutable priceSnapshot
-  app.post('/api/orders', (req, res) => {
+  app.post('/api/orders', async (req, res) => {
     try {
       const body = req.body ?? {};
       const customer = body.customer ?? {};
@@ -135,8 +134,8 @@ export function mountOrdersRoutes(app: Express, ctx: StoreContext) {
         const ext = mime === 'application/pdf' ? 'pdf' : mime === 'image/png' ? 'png' : 'jpg';
         const storageKey = `${orderId}-${crypto.randomBytes(8).toString('hex')}.${ext}`;
         const dest = resolveVaultPath(storageKey);
-        if (allowDisk && dest) {
-          fs.writeFileSync(dest, bytes);
+        if (dest) {
+          await repos.vault.writeFile(dest, bytes);
         }
         kycDoc = {
           id: `kyc-${crypto.randomBytes(6).toString('hex')}`,
