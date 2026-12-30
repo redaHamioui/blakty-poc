@@ -12,8 +12,8 @@ import {
   DEFAULT_PRICING_CONFIG,
   ManagedPriceItem,
   PriceCategory,
-} from '../data/pricingConfig';
-import { AdminAuditEntry } from '../types/order';
+} from '../../data/pricingConfig';
+import { AdminAuditEntry } from '../../types/order';
 
 interface AdminPricingPanelProps {
   pricingConfig: CommercialPricingConfig;

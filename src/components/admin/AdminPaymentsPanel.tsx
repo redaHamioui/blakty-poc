@@ -14,13 +14,13 @@ import {
   exportTransactionsCsv,
   initiateTransactionRefund,
   reconcileTransactionRecord,
-} from '../lib/payments';
+} from '../../lib/payments';
 import type {
   AdminAuditEntry,
   OrderRecord,
   PaymentTransaction,
   PaymentTransactionStatus,
-} from '../types/order';
+} from '../../types/order';
 
 interface AdminPaymentsPanelProps {
   transactions: PaymentTransaction[];
