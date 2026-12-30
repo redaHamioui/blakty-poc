@@ -93,7 +93,7 @@ test('Informative MoroccoReferenceExplorer stays strictly isolated from Step 3 K
   const appSrc = readProjectFile('src/App.tsx');
   const explorerSrc = readProjectFile('src/components/MoroccoReferenceExplorer.tsx');
   const step3Src = readProjectFile('src/components/carteGrise/Step3MapConfirmation.tsx');
-  const docSrc = readProjectFile('OPEN_REGULATORY_QUESTIONS.md');
+  const docSrc = readProjectFile('docs/regulatory/OPEN_REGULATORY_QUESTIONS.md');
 
   // Explorer mounted once inside Hero with zero state mutation props
   assert.equal((appSrc.match(/<MoroccoReferenceExplorer\b/g) ?? []).length, 1);
@@ -133,7 +133,7 @@ test('Informative MoroccoReferenceExplorer stays strictly isolated from Step 3 K
   // OPEN_REGULATORY_QUESTIONS.md lists unverified codes and omitted gaps
   assert.ok(docSrc.includes('Unverified Administrative Region & Plate Codes'));
   for (const code of ['57', '58', '59', '77', '81', '82', '83', '85', '86']) {
-    assert.ok(docSrc.includes(`\`${code}\``), `OPEN_REGULATORY_QUESTIONS.md must list code ${code}`);
+    assert.ok(docSrc.includes(`\`${code}\``), `docs/regulatory/OPEN_REGULATORY_QUESTIONS.md must list code ${code}`);
   }
   assert.ok(docSrc.includes('`60`, `78`, `79`, `80`, `84`'));
 });
