@@ -7,6 +7,7 @@
 - [Local Dev Handoff](./LOCAL_DEV_HANDOFF.md) — Local development onboarding and next steps
 - [POC Audit & Architecture](./POC_AUDIT_AND_ARCHITECTURE.md) — Forensic architecture audit and current debt
 - [Deep Read Audit Report](./AUDIT_REPORT.md) — Full production-readiness audit (pre-refactor baseline)
+- [**MVP Engineering Specification**](./MVP_SPEC.md) — Verified current state, hard blockers, in/out scope, architecture requirements, and phased delivery plan
 - [POC to MVP Gates](./POC_TO_MVP_GATES.md) — Mandatory release gates (Security, Commerce, Data, Quality)
 - [API / Frontend / Contracts Boundaries](./architecture/API_FRONTEND_BOUNDARIES.md) — Dependency ownership rules (`#10`)
 - [Shared Contracts README](../packages/contracts/README.md) — OpenAPI 3.1 & shared domain contracts (`#10`, `#11`, `#12`)
