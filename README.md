@@ -190,8 +190,8 @@ served by the local API and has no external runtime dependency.
 
 Run headless Chromium acceptance checks (requires Chromium/Playwright binary installed locally and prior `npm run build`):
 ```bash
-node tests/flagshipMapAcceptance.mjs
-npx tsx tests/adminSettingsVisualCheck.ts
+node tests/e2e/flagshipMapAcceptance.mjs
+npx tsx tests/e2e/adminSettingsVisualCheck.ts
 ```
 
 ---

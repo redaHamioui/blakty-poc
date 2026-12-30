@@ -1,6 +1,6 @@
 # BLAKTY — Mobile-First UX / UI Audit
 
-> **Scope:** Grounded against actual live Chromium captures (`docs/quality/screenshots/v4_*.png`, `admin_*.png`), automated viewport checks (`tests/flagshipMapAcceptance.mjs`, `tests/adminSettingsVisualCheck.ts`), and source inspection as of **2026-12-28**.
+> **Scope:** Grounded against actual live Chromium captures (`docs/quality/screenshots/v4_*.png`, `admin_*.png`), automated viewport checks (`tests/e2e/flagshipMapAcceptance.mjs`, `tests/e2e/adminSettingsVisualCheck.ts`), and source inspection as of **2026-12-28**.
 
 ---
 
@@ -28,7 +28,7 @@
 - **Verified:** `src/index.css` declares strict burgundy (`#7A1F2B`), terracotta (`#A85334`), brass (`#A68446` / `#7E622E`), ivory (`#F8F4EC`), sand (`#EFE8DA` / `#DDD2BC`), charcoal (`#231E1B`), walnut dark mode (`#1E1714` / `#2A201B`), and olive (`#3B5B40`).
 - **Automated check:**
   - `grep` for Tailwind blue/sky/indigo/cyan utility classes in `src/`: **0 matches**.
-  - Computed-style scan across `/admin/settings` (`tests/adminSettingsVisualCheck.ts`): **`blueCount: 0`**.
+  - Computed-style scan across `/admin/settings` (`tests/e2e/adminSettingsVisualCheck.ts`): **`blueCount: 0`**.
 - **Risk / Gap:** Inline hex literals appear repeatedly across components (`bg-[#7A1F2B]`, `text-[#5A4F48]`, etc.) instead of semantic CSS variables/Tailwind theme tokens (`bg-burgundy`, `text-stone`). Maintainability risk (`P1`).
 
 ### 2.2 Contrast & Hero Readability
@@ -51,7 +51,7 @@
 - **Gaps (`P1` — real findings):**
   1. **Incomplete Arabic localization:** `src/components/admin/*`, `src/components/TrackingPortalSection.tsx`, `src/components/InfoLegalModal.tsx`, and `src/components/HeaderModals.tsx` are predominantly **French-only**, creating mixed-language screens when `lang === 'ar'` sets `dir="rtl"`.
   2. **Unverified font loading fallback:** Google Fonts (`index.html`) loads `Barlow Condensed`, `Cairo`, `Inter`, `JetBrains Mono`, `Noto Sans Arabic`, `Plus Jakarta Sans` — **zero local/self-hosted `.woff2` fallback** (`DIN 1451` / `FE-Schrift` are not shipped as font files). Risk of font swap CLS and regulatory glyph drift.
-  3. **RTL automated screenshot sweep:** `tests/flagshipMapAcceptance.mjs` and `adminSettingsVisualCheck.ts` do not currently assert RTL (`lang === 'ar'`) screenshots across `320px–1440px` (`UNVERIFIED / TODO`).
+  3. **RTL automated screenshot sweep:** `tests/e2e/flagshipMapAcceptance.mjs` and `tests/e2e/adminSettingsVisualCheck.ts` do not currently assert RTL (`lang === 'ar'`) screenshots across `320px–1440px` (`UNVERIFIED / TODO`).
 
 ### 2.5 Configurator Cognitive Load & Journey Clarity
 - **Strengths:**
