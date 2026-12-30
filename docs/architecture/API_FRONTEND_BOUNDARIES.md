@@ -9,7 +9,7 @@ Rendre les dépendances visibles sans changer les endpoints, le runtime Express/
 | Zone | Propriétaire | Rôle |
 | --- | --- | --- |
 | `src/**` | Frontend | React, routes UI, composants, clients HTTP et présentation |
-| `server/**` | API | Express, auth, handlers, orchestration, accès de stockage |
+| `server/**` | API | Express, auth, handlers, orchestration, accès de stockage (`routes/`, `services/`, `middleware/`, `persistence/`, `partnerNetwork/`, `carteGrise/`, `errors.ts`) |
 | `server.ts` | Composition root POC | Monte le middleware API et Vite en dev; aucun changement de déploiement |
 | `packages/contracts/**` | Contrats transport | Types/schémas de requêtes et réponses sans logique UI ou API |
 
@@ -20,13 +20,13 @@ Frontend ── HTTP ──> API
     │                 │
     └──> Contracts <──┘
 
-API/Frontend -> modules de domaine legacy sous src/lib/**   (transition, allowlist exacte)
-Contracts -X-> src/**, server/** ou dépendance UI/runtime
-Frontend -X-> server/**
-API -X-> src/components/**, src/assets/**, src/App.tsx, src/main.tsx
+API/Frontend -> `packages/contracts/**`
+Contracts -X-> `src/**`, `server/**` ou dépendance UI/runtime
+Frontend -X-> `server/**`
+API -X-> `src/**`
 ```
 
-Le graphe est volontairement transitionnel : `server/**` importe encore des fonctions pures et types historiques depuis `src/lib/**` et `src/types/**`. Ces chemins sont allowlistés exactement dans `scripts/check-architecture-boundaries.mjs`; aucun nouveau chemin API → `src/**` n’est autorisé par le contrôle. Les dépendances historiques devront être déplacées sous une zone partagée explicitement possédée avant de considérer la séparation complète.
+La séparation #10 a été finalisée (`47918cd`) : les types et modules métier partagés ont été migrés sous `packages/contracts/**` et l’allowlist historique `server/** -> src/**` dans `scripts/check-architecture-boundaries.mjs` est désormais vide. Les réexports dans `src/lib/**` et `src/types/**` restent en place pour compatibilité côté frontend.
 
 ## Vérification
 

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Building2,
   CheckCircle2,
@@ -20,6 +20,7 @@ import {
 } from '../data/catalog';
 import { escapeHtml } from '../lib/escapeHtml';
 import { partnerApi } from '../lib/partnerApiClient';
+import { getOrderById } from '../lib/api/orders';
 import { NETWORK_STATUS_META } from '../lib/partnerNetworkEngine';
 import type { NetworkOrderRecord } from '../types/partnerNetwork';
 import { OrderRecord } from '../types/order';
@@ -90,7 +91,59 @@ export function TrackingPortalSection({
   const [otpCode, setOtpCode] = useState('');
   const [loggedInUser, setLoggedInUser] = useState<string | null>(null);
 
+  const [apiMatchedOrder, setApiMatchedOrder] = useState<OrderRecord | null>(null);
+
+  useEffect(() => {
+    const q = searchQuery.trim().toUpperCase();
+    if (!/^BK-\d{4}-/.test(q)) {
+      setApiMatchedOrder(null);
+      return;
+    }
+    let cancelled = false;
+    void getOrderById(q)
+      .then((res) => {
+        if (cancelled || !res?.order) return;
+        const srv = res.order;
+        setApiMatchedOrder({
+          id: srv.id,
+          createdAt: srv.createdAt,
+          status: 'received',
+          carrier: srv.carrier,
+          parcelNumber: srv.parcelNumber,
+          timeline: [],
+          plate: {
+            ...srv.plate,
+            internationalBand: srv.plate.internationalBand,
+            showRivets: true,
+          },
+          options: {
+            rivetsKit: false,
+            rivetColor: 'black',
+            antiVibration: false,
+            extraAccessoryIds: srv.accessoryIds,
+          },
+          paymentMethod: srv.paymentMethod,
+          totalDh: srv.priceSnapshot.totalDh,
+          kycDocName: srv.kycDocument?.originalName ?? '',
+          kycStatus: 'en cours de contrôle',
+          customer: {
+            fullName: srv.customer.fullName,
+            whatsapp: srv.customer.phone,
+            city: srv.customer.city,
+            address: srv.customer.address,
+          },
+        });
+      })
+      .catch(() => {
+        if (!cancelled) setApiMatchedOrder(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [searchQuery]);
+
   const matchedOrder = useMemo(() => {
+    if (apiMatchedOrder) return apiMatchedOrder;
     const q = searchQuery.trim().toLowerCase().replace(/\s+/g, '');
     if (!q) return null;
     return (
@@ -100,7 +153,7 @@ export function TrackingPortalSection({
           o.customer.whatsapp.toLowerCase().replace(/\s+/g, '').includes(q)
       ) ?? null
     );
-  }, [orders, searchQuery]);
+  }, [apiMatchedOrder, orders, searchQuery]);
 
   const isNetworkRef = /^NET-/i.test(searchQuery.trim());
 

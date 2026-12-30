@@ -5,558 +5,4013 @@
     "version": "0.1.0",
     "description": "Contrat HTTP du backend Express du POC. Les données métier restent des enregistrements JSON dont le détail est défini par les types existants sous src/types; cette description ne constitue pas une autorisation de traiter des données réelles. Ne pas utiliser pour des paiements réels, de la PII/KYC client ou un service public."
   },
-  "servers": [{ "url": "/", "description": "Même origine que le serveur local" }],
+  "servers": [
+    {
+      "url": "/",
+      "description": "Même origine que le serveur local"
+    }
+  ],
   "tags": [
-    { "name": "Health" },
-    { "name": "Pricing" },
-    { "name": "Auth" },
-    { "name": "Orders" },
-    { "name": "KYC" },
-    { "name": "Carte grise" },
-    { "name": "Network" },
-    { "name": "Partner" },
-    { "name": "Admin" }
+    {
+      "name": "Health"
+    },
+    {
+      "name": "Pricing"
+    },
+    {
+      "name": "Auth"
+    },
+    {
+      "name": "Orders"
+    },
+    {
+      "name": "KYC"
+    },
+    {
+      "name": "Carte grise"
+    },
+    {
+      "name": "Network"
+    },
+    {
+      "name": "Partner"
+    },
+    {
+      "name": "Admin"
+    }
   ],
   "paths": {
     "/livez": {
-      "get": { "operationId": "livez", "tags": ["Health"], "summary": "Liveness", "responses": { "200": { "$ref": "#/components/responses/JsonSuccess" }, "default": { "$ref": "#/components/responses/ApiError" } } }
+      "get": {
+        "operationId": "livez",
+        "tags": [
+          "Health"
+        ],
+        "summary": "Liveness",
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/JsonSuccess"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
     },
     "/readyz": {
-      "get": { "operationId": "readyz", "tags": ["Health"], "summary": "Readiness", "responses": { "200": { "$ref": "#/components/responses/JsonSuccess" }, "default": { "$ref": "#/components/responses/ApiError" } } }
+      "get": {
+        "operationId": "readyz",
+        "tags": [
+          "Health"
+        ],
+        "summary": "Readiness",
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/JsonSuccess"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
     },
     "/api/health": {
-      "get": { "operationId": "health", "tags": ["Health"], "summary": "État API", "responses": { "200": { "$ref": "#/components/responses/JsonSuccess" }, "default": { "$ref": "#/components/responses/ApiError" } } }
+      "get": {
+        "operationId": "health",
+        "tags": [
+          "Health"
+        ],
+        "summary": "État API",
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/JsonSuccess"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
     },
     "/api/pricing/public": {
-      "get": { "operationId": "getPublicPricing", "tags": ["Pricing"], "summary": "Tarifs publics actifs", "responses": { "200": { "$ref": "#/components/responses/JsonSuccess" }, "default": { "$ref": "#/components/responses/ApiError" } } }
+      "get": {
+        "operationId": "getPublicPricing",
+        "tags": [
+          "Pricing"
+        ],
+        "summary": "Tarifs publics actifs",
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/JsonSuccess"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
     },
     "/api/pricing/quote": {
-      "post": { "operationId": "quotePrice", "tags": ["Pricing"], "summary": "Calcul tarifaire autoritatif", "requestBody": { "$ref": "#/components/requestBodies/Quote" }, "responses": { "200": { "$ref": "#/components/responses/JsonSuccess" }, "400": { "$ref": "#/components/responses/ApiError" }, "default": { "$ref": "#/components/responses/ApiError" } } }
+      "post": {
+        "operationId": "quotePrice",
+        "tags": [
+          "Pricing"
+        ],
+        "summary": "Calcul tarifaire autoritatif",
+        "requestBody": {
+          "$ref": "#/components/requestBodies/Quote"
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/JsonSuccess"
+          },
+          "400": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
     },
     "/api/orders": {
-      "post": { "operationId": "createOrder", "tags": ["Orders"], "summary": "Créer une commande POC", "description": "Le serveur recalcule et fige le tarif. L’upload KYC éventuel est une capacité POC seulement; ne pas envoyer de données réelles.", "requestBody": { "$ref": "#/components/requestBodies/CreateOrder" }, "responses": { "201": { "$ref": "#/components/responses/CreatedJson" }, "400": { "$ref": "#/components/responses/ApiError" }, "default": { "$ref": "#/components/responses/ApiError" } } }
+      "post": {
+        "operationId": "createOrder",
+        "tags": [
+          "Orders"
+        ],
+        "summary": "Créer une commande POC",
+        "description": "Le serveur recalcule et fige le tarif. L’upload KYC éventuel est une capacité POC seulement; ne pas envoyer de données réelles.",
+        "requestBody": {
+          "$ref": "#/components/requestBodies/CreateOrder"
+        },
+        "responses": {
+          "201": {
+            "$ref": "#/components/responses/CreatedJson"
+          },
+          "400": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
     },
     "/api/auth/status": {
-      "get": { "operationId": "getAuthStatus", "tags": ["Auth"], "summary": "État de configuration auth", "responses": { "200": { "$ref": "#/components/responses/JsonSuccess" }, "default": { "$ref": "#/components/responses/ApiError" } } }
+      "get": {
+        "operationId": "getAuthStatus",
+        "tags": [
+          "Auth"
+        ],
+        "summary": "État de configuration auth",
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/JsonSuccess"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
     },
     "/api/auth/setup": {
-      "post": { "operationId": "setupAdmin", "tags": ["Auth"], "summary": "Initialisation admin (bootstrap)", "requestBody": { "$ref": "#/components/requestBodies/AdminSetup" }, "responses": { "201": { "$ref": "#/components/responses/CreatedJson" }, "400": { "$ref": "#/components/responses/ApiError" }, "403": { "$ref": "#/components/responses/ApiError" }, "410": { "$ref": "#/components/responses/ApiError" }, "default": { "$ref": "#/components/responses/ApiError" } } }
+      "post": {
+        "operationId": "setupAdmin",
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Initialisation admin (bootstrap)",
+        "requestBody": {
+          "$ref": "#/components/requestBodies/AdminSetup"
+        },
+        "responses": {
+          "201": {
+            "$ref": "#/components/responses/CreatedJson"
+          },
+          "400": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "403": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "410": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
     },
     "/api/auth/login": {
-      "post": { "operationId": "loginAdmin", "tags": ["Auth"], "summary": "Connexion admin", "requestBody": { "$ref": "#/components/requestBodies/Credentials" }, "responses": { "200": { "$ref": "#/components/responses/JsonSuccess" }, "401": { "$ref": "#/components/responses/ApiError" }, "default": { "$ref": "#/components/responses/ApiError" } } }
+      "post": {
+        "operationId": "loginAdmin",
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Connexion admin",
+        "requestBody": {
+          "$ref": "#/components/requestBodies/Credentials"
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/JsonSuccess"
+          },
+          "401": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
     },
     "/api/auth/logout": {
-      "post": { "operationId": "logoutAdmin", "tags": ["Auth"], "summary": "Révoquer la session admin", "security": [{ "AdminBearer": [] }], "responses": { "200": { "$ref": "#/components/responses/JsonSuccess" }, "401": { "$ref": "#/components/responses/ApiError" }, "default": { "$ref": "#/components/responses/ApiError" } } }
+      "post": {
+        "operationId": "logoutAdmin",
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Révoquer la session admin",
+        "security": [
+          {
+            "AdminBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/JsonSuccess"
+          },
+          "401": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
     },
     "/api/auth/me": {
-      "get": { "operationId": "getAdminSession", "tags": ["Auth"], "summary": "Session admin courante", "security": [{ "AdminBearer": [] }], "responses": { "200": { "$ref": "#/components/responses/JsonSuccess" }, "401": { "$ref": "#/components/responses/ApiError" }, "default": { "$ref": "#/components/responses/ApiError" } } }
+      "get": {
+        "operationId": "getAdminSession",
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Session admin courante",
+        "security": [
+          {
+            "AdminBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/JsonSuccess"
+          },
+          "401": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
     },
     "/api/admin/pricing": {
-      "get": { "operationId": "getAdminPricing", "tags": ["Pricing", "Admin"], "summary": "Lire la configuration tarifaire", "security": [{ "AdminBearer": [] }], "responses": { "200": { "$ref": "#/components/responses/JsonSuccess" }, "default": { "$ref": "#/components/responses/ApiError" } } },
-      "put": { "operationId": "updateAdminPricing", "tags": ["Pricing", "Admin"], "summary": "Mettre à jour la configuration tarifaire", "security": [{ "AdminBearer": [] }], "requestBody": { "$ref": "#/components/requestBodies/JsonObject" }, "responses": { "200": { "$ref": "#/components/responses/JsonSuccess" }, "400": { "$ref": "#/components/responses/ApiError" }, "default": { "$ref": "#/components/responses/ApiError" } } }
+      "get": {
+        "operationId": "getAdminPricing",
+        "tags": [
+          "Pricing",
+          "Admin"
+        ],
+        "summary": "Lire la configuration tarifaire",
+        "security": [
+          {
+            "AdminBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/JsonSuccess"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      },
+      "put": {
+        "operationId": "updateAdminPricing",
+        "tags": [
+          "Pricing",
+          "Admin"
+        ],
+        "summary": "Mettre à jour la configuration tarifaire",
+        "security": [
+          {
+            "AdminBearer": []
+          }
+        ],
+        "requestBody": {
+          "$ref": "#/components/requestBodies/JsonObject"
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/JsonSuccess"
+          },
+          "400": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
     },
     "/api/admin/settings": {
-      "get": { "operationId": "getAdminSettings", "tags": ["Admin"], "summary": "Lire les paramètres plateforme", "security": [{ "AdminBearer": [] }], "responses": { "200": { "$ref": "#/components/responses/JsonSuccess" }, "default": { "$ref": "#/components/responses/ApiError" } } },
-      "put": { "operationId": "updateAdminSettings", "tags": ["Admin"], "summary": "Mettre à jour les paramètres plateforme", "security": [{ "AdminBearer": [] }], "requestBody": { "$ref": "#/components/requestBodies/JsonObject" }, "responses": { "200": { "$ref": "#/components/responses/JsonSuccess" }, "400": { "$ref": "#/components/responses/ApiError" }, "default": { "$ref": "#/components/responses/ApiError" } } }
+      "get": {
+        "operationId": "getAdminSettings",
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Lire les paramètres plateforme",
+        "security": [
+          {
+            "AdminBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/JsonSuccess"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      },
+      "put": {
+        "operationId": "updateAdminSettings",
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Mettre à jour les paramètres plateforme",
+        "security": [
+          {
+            "AdminBearer": []
+          }
+        ],
+        "requestBody": {
+          "$ref": "#/components/requestBodies/JsonObject"
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/JsonSuccess"
+          },
+          "400": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
     },
     "/api/admin/accounts": {
-      "get": { "operationId": "listAdminAccounts", "tags": ["Admin"], "summary": "Lister les comptes admin", "security": [{ "AdminBearer": [] }], "responses": { "200": { "$ref": "#/components/responses/JsonSuccess" }, "default": { "$ref": "#/components/responses/ApiError" } } },
-      "post": { "operationId": "createAdminAccount", "tags": ["Admin"], "summary": "Créer un compte admin", "security": [{ "AdminBearer": [] }], "requestBody": { "$ref": "#/components/requestBodies/JsonObject" }, "responses": { "201": { "$ref": "#/components/responses/CreatedJson" }, "400": { "$ref": "#/components/responses/ApiError" }, "default": { "$ref": "#/components/responses/ApiError" } } }
+      "get": {
+        "operationId": "listAdminAccounts",
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Lister les comptes admin",
+        "security": [
+          {
+            "AdminBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/JsonSuccess"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createAdminAccount",
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Créer un compte admin",
+        "security": [
+          {
+            "AdminBearer": []
+          }
+        ],
+        "requestBody": {
+          "$ref": "#/components/requestBodies/JsonObject"
+        },
+        "responses": {
+          "201": {
+            "$ref": "#/components/responses/CreatedJson"
+          },
+          "400": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
     },
     "/api/admin/accounts/{id}": {
-      "patch": { "operationId": "updateAdminAccount", "tags": ["Admin"], "summary": "Modifier un compte admin", "security": [{ "AdminBearer": [] }], "parameters": [{ "$ref": "#/components/parameters/Id" }], "requestBody": { "$ref": "#/components/requestBodies/JsonObject" }, "responses": { "200": { "$ref": "#/components/responses/JsonSuccess" }, "404": { "$ref": "#/components/responses/ApiError" }, "default": { "$ref": "#/components/responses/ApiError" } } }
+      "patch": {
+        "operationId": "updateAdminAccount",
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Modifier un compte admin",
+        "security": [
+          {
+            "AdminBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "requestBody": {
+          "$ref": "#/components/requestBodies/JsonObject"
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/JsonSuccess"
+          },
+          "404": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
     },
     "/api/admin/orders": {
-      "get": { "operationId": "listAdminOrders", "tags": ["Orders", "Admin"], "summary": "Lister/filtrer les commandes", "security": [{ "AdminBearer": [] }], "parameters": [{ "name": "status", "in": "query", "schema": { "type": "string" } }, { "name": "city", "in": "query", "schema": { "type": "string" } }, { "name": "type", "in": "query", "schema": { "type": "string" } }, { "name": "q", "in": "query", "schema": { "type": "string" } }], "responses": { "200": { "$ref": "#/components/responses/JsonSuccess" }, "default": { "$ref": "#/components/responses/ApiError" } } }
+      "get": {
+        "operationId": "listAdminOrders",
+        "tags": [
+          "Orders",
+          "Admin"
+        ],
+        "summary": "Lister/filtrer les commandes",
+        "security": [
+          {
+            "AdminBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "city",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/JsonSuccess"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
     },
     "/api/admin/orders/{id}/transition": {
-      "post": { "operationId": "transitionAdminOrder", "tags": ["Orders", "Admin"], "summary": "Changer le statut commande", "security": [{ "AdminBearer": [] }], "parameters": [{ "$ref": "#/components/parameters/Id" }], "requestBody": { "$ref": "#/components/requestBodies/JsonObject" }, "responses": { "200": { "$ref": "#/components/responses/JsonSuccess" }, "400": { "$ref": "#/components/responses/ApiError" }, "default": { "$ref": "#/components/responses/ApiError" } } }
+      "post": {
+        "operationId": "transitionAdminOrder",
+        "tags": [
+          "Orders",
+          "Admin"
+        ],
+        "summary": "Changer le statut commande",
+        "security": [
+          {
+            "AdminBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "requestBody": {
+          "$ref": "#/components/requestBodies/JsonObject"
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/JsonSuccess"
+          },
+          "400": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
     },
     "/api/admin/orders/{id}/tracking": {
-      "patch": { "operationId": "updateOrderTracking", "tags": ["Orders", "Admin"], "summary": "Modifier le suivi transporteur", "security": [{ "AdminBearer": [] }], "parameters": [{ "$ref": "#/components/parameters/Id" }], "requestBody": { "$ref": "#/components/requestBodies/JsonObject" }, "responses": { "200": { "$ref": "#/components/responses/JsonSuccess" }, "404": { "$ref": "#/components/responses/ApiError" }, "default": { "$ref": "#/components/responses/ApiError" } } }
+      "patch": {
+        "operationId": "updateOrderTracking",
+        "tags": [
+          "Orders",
+          "Admin"
+        ],
+        "summary": "Modifier le suivi transporteur",
+        "security": [
+          {
+            "AdminBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "requestBody": {
+          "$ref": "#/components/requestBodies/JsonObject"
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/JsonSuccess"
+          },
+          "404": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
     },
     "/api/admin/orders/{id}/whatsapp-link": {
-      "get": { "operationId": "getOrderWhatsappLink", "tags": ["Orders", "Admin"], "summary": "Générer le lien WhatsApp d’une commande", "security": [{ "AdminBearer": [] }], "parameters": [{ "$ref": "#/components/parameters/Id" }, { "name": "target", "in": "query", "schema": { "type": "string", "enum": ["workshop", "customer"] } }], "responses": { "200": { "$ref": "#/components/responses/JsonSuccess" }, "404": { "$ref": "#/components/responses/ApiError" }, "default": { "$ref": "#/components/responses/ApiError" } } }
+      "get": {
+        "operationId": "getOrderWhatsappLink",
+        "tags": [
+          "Orders",
+          "Admin"
+        ],
+        "summary": "Générer le lien WhatsApp d’une commande",
+        "security": [
+          {
+            "AdminBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          },
+          {
+            "name": "target",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "workshop",
+                "customer"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/JsonSuccess"
+          },
+          "404": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
     },
     "/api/admin/orders/{id}/kyc/upload": {
-      "post": { "operationId": "uploadOrderKyc", "tags": ["KYC", "Admin"], "summary": "Téléverser un document KYC POC", "description": "Ne pas envoyer de données réelles avant les validations légales, sécurité et stockage.", "security": [{ "AdminBearer": [] }], "parameters": [{ "$ref": "#/components/parameters/Id" }], "requestBody": { "$ref": "#/components/requestBodies/FileUpload" }, "responses": { "200": { "$ref": "#/components/responses/JsonSuccess" }, "400": { "$ref": "#/components/responses/ApiError" }, "default": { "$ref": "#/components/responses/ApiError" } } }
+      "post": {
+        "operationId": "uploadOrderKyc",
+        "tags": [
+          "KYC",
+          "Admin"
+        ],
+        "summary": "Téléverser un document KYC POC",
+        "description": "Ne pas envoyer de données réelles avant les validations légales, sécurité et stockage.",
+        "security": [
+          {
+            "AdminBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "requestBody": {
+          "$ref": "#/components/requestBodies/FileUpload"
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/JsonSuccess"
+          },
+          "400": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
     },
     "/api/admin/orders/{id}/kyc/signed-url": {
-      "post": { "operationId": "createOrderKycSignedUrl", "tags": ["KYC", "Admin"], "summary": "Émettre une URL signée KYC courte", "security": [{ "AdminBearer": [] }], "parameters": [{ "$ref": "#/components/parameters/Id" }], "requestBody": { "$ref": "#/components/requestBodies/JsonObject" }, "responses": { "200": { "$ref": "#/components/responses/JsonSuccess" }, "404": { "$ref": "#/components/responses/ApiError" }, "default": { "$ref": "#/components/responses/ApiError" } } }
+      "post": {
+        "operationId": "createOrderKycSignedUrl",
+        "tags": [
+          "KYC",
+          "Admin"
+        ],
+        "summary": "Émettre une URL signée KYC courte",
+        "security": [
+          {
+            "AdminBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "requestBody": {
+          "$ref": "#/components/requestBodies/JsonObject"
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/JsonSuccess"
+          },
+          "404": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
     },
     "/api/kyc/signed/{token}": {
-      "get": { "operationId": "downloadSignedKyc", "tags": ["KYC"], "summary": "Télécharger un fichier KYC à jeton temporaire", "parameters": [{ "name": "token", "in": "path", "required": true, "schema": { "type": "string" } }], "responses": { "200": { "description": "Contenu du fichier privé autorisé par le jeton signé.", "content": { "application/octet-stream": { "schema": { "type": "string", "format": "binary" } } } }, "403": { "$ref": "#/components/responses/ApiError" }, "404": { "$ref": "#/components/responses/ApiError" }, "default": { "$ref": "#/components/responses/ApiError" } } }
+      "get": {
+        "operationId": "downloadSignedKyc",
+        "tags": [
+          "KYC"
+        ],
+        "summary": "Télécharger un fichier KYC à jeton temporaire",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Contenu du fichier privé autorisé par le jeton signé.",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "404": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
     },
     "/api/admin/orders/{id}/kyc/decision": {
-      "post": { "operationId": "decideOrderKyc", "tags": ["KYC", "Admin"], "summary": "Valider/rejeter un KYC de commande", "security": [{ "AdminBearer": [] }], "parameters": [{ "$ref": "#/components/parameters/Id" }], "requestBody": { "$ref": "#/components/requestBodies/JsonObject" }, "responses": { "200": { "$ref": "#/components/responses/JsonSuccess" }, "400": { "$ref": "#/components/responses/ApiError" }, "default": { "$ref": "#/components/responses/ApiError" } } }
+      "post": {
+        "operationId": "decideOrderKyc",
+        "tags": [
+          "KYC",
+          "Admin"
+        ],
+        "summary": "Valider/rejeter un KYC de commande",
+        "security": [
+          {
+            "AdminBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "requestBody": {
+          "$ref": "#/components/requestBodies/JsonObject"
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/JsonSuccess"
+          },
+          "400": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
     },
     "/api/admin/orders/{id}/kyc/purge": {
-      "post": { "operationId": "purgeOrderKyc", "tags": ["KYC", "Admin"], "summary": "Purger un KYC de commande", "security": [{ "AdminBearer": [] }], "parameters": [{ "$ref": "#/components/parameters/Id" }], "responses": { "200": { "$ref": "#/components/responses/JsonSuccess" }, "404": { "$ref": "#/components/responses/ApiError" }, "default": { "$ref": "#/components/responses/ApiError" } } }
+      "post": {
+        "operationId": "purgeOrderKyc",
+        "tags": [
+          "KYC",
+          "Admin"
+        ],
+        "summary": "Purger un KYC de commande",
+        "security": [
+          {
+            "AdminBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/JsonSuccess"
+          },
+          "404": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
     },
     "/api/admin/audit": {
-      "get": { "operationId": "listAdminAudit", "tags": ["Admin"], "summary": "Consulter le journal d’audit", "security": [{ "AdminBearer": [] }], "parameters": [{ "name": "category", "in": "query", "schema": { "type": "string" } }, { "name": "q", "in": "query", "schema": { "type": "string" } }], "responses": { "200": { "$ref": "#/components/responses/JsonSuccess" }, "default": { "$ref": "#/components/responses/ApiError" } } }
+      "get": {
+        "operationId": "listAdminAudit",
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Consulter le journal d’audit",
+        "security": [
+          {
+            "AdminBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "category",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/JsonSuccess"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
     },
     "/api/admin/export/{resource}": {
-      "get": { "operationId": "exportAdminData", "tags": ["Admin"], "summary": "Exporter les données admin", "security": [{ "AdminBearer": [] }], "parameters": [{ "name": "resource", "in": "path", "required": true, "schema": { "type": "string" } }, { "name": "format", "in": "query", "schema": { "type": "string", "enum": ["json", "csv"] } }], "responses": { "200": { "$ref": "#/components/responses/ExportSuccess" }, "404": { "$ref": "#/components/responses/ApiError" }, "default": { "$ref": "#/components/responses/ApiError" } } }
+      "get": {
+        "operationId": "exportAdminData",
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Exporter les données admin",
+        "security": [
+          {
+            "AdminBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "resource",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "json",
+                "csv"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ExportSuccess"
+          },
+          "404": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
     },
     "/api/carte-grise/dossiers": {
-      "post": { "operationId": "createCarteGriseDossier", "tags": ["Carte grise"], "summary": "Créer un dossier privé carte grise POC", "description": "Upload contenant potentiellement de la PII/KYC. N’utiliser que des données synthétiques en POC.", "requestBody": { "$ref": "#/components/requestBodies/CreateDossier" }, "responses": { "201": { "$ref": "#/components/responses/CreatedJson" }, "400": { "$ref": "#/components/responses/ApiError" }, "default": { "$ref": "#/components/responses/ApiError" } } }
+      "post": {
+        "operationId": "createCarteGriseDossier",
+        "tags": [
+          "Carte grise"
+        ],
+        "summary": "Créer un dossier privé carte grise POC",
+        "description": "Upload contenant potentiellement de la PII/KYC. N’utiliser que des données synthétiques en POC.",
+        "requestBody": {
+          "$ref": "#/components/requestBodies/CreateDossier"
+        },
+        "responses": {
+          "201": {
+            "$ref": "#/components/responses/CreatedJson"
+          },
+          "400": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
     },
     "/api/carte-grise/dossiers/{id}/replace": {
-      "post": { "operationId": "replaceCarteGriseFile", "tags": ["Carte grise"], "summary": "Remplacer un fichier de dossier", "security": [{ "AdminBearer": [] }, { "DossierToken": [] }], "parameters": [{ "$ref": "#/components/parameters/Id" }], "requestBody": { "$ref": "#/components/requestBodies/ReplaceDossierFile" }, "responses": { "200": { "$ref": "#/components/responses/JsonSuccess" }, "403": { "$ref": "#/components/responses/ApiError" }, "409": { "$ref": "#/components/responses/ApiError" }, "default": { "$ref": "#/components/responses/ApiError" } } }
+      "post": {
+        "operationId": "replaceCarteGriseFile",
+        "tags": [
+          "Carte grise"
+        ],
+        "summary": "Remplacer un fichier de dossier",
+        "security": [
+          {
+            "AdminBearer": []
+          },
+          {
+            "DossierToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "requestBody": {
+          "$ref": "#/components/requestBodies/ReplaceDossierFile"
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/JsonSuccess"
+          },
+          "403": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "409": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
     },
     "/api/carte-grise/dossiers/{id}/review": {
-      "patch": { "operationId": "reviewCarteGriseDossier", "tags": ["Carte grise"], "summary": "Enregistrer la revue du dossier", "security": [{ "AdminBearer": [] }, { "DossierToken": [] }], "parameters": [{ "$ref": "#/components/parameters/Id" }], "requestBody": { "$ref": "#/components/requestBodies/ReviewDossier" }, "responses": { "200": { "$ref": "#/components/responses/JsonSuccess" }, "403": { "$ref": "#/components/responses/ApiError" }, "409": { "$ref": "#/components/responses/ApiError" }, "422": { "$ref": "#/components/responses/ApiError" }, "default": { "$ref": "#/components/responses/ApiError" } } }
+      "patch": {
+        "operationId": "reviewCarteGriseDossier",
+        "tags": [
+          "Carte grise"
+        ],
+        "summary": "Enregistrer la revue du dossier",
+        "security": [
+          {
+            "AdminBearer": []
+          },
+          {
+            "DossierToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "requestBody": {
+          "$ref": "#/components/requestBodies/ReviewDossier"
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/JsonSuccess"
+          },
+          "403": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "409": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "422": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
     },
     "/api/carte-grise/dossiers/{id}": {
-      "get": { "operationId": "getCarteGriseDossier", "tags": ["Carte grise"], "summary": "Lire un dossier privé", "security": [{ "AdminBearer": [] }, { "DossierToken": [] }], "parameters": [{ "$ref": "#/components/parameters/Id" }], "responses": { "200": { "$ref": "#/components/responses/JsonSuccess" }, "403": { "$ref": "#/components/responses/ApiError" }, "404": { "$ref": "#/components/responses/ApiError" }, "default": { "$ref": "#/components/responses/ApiError" } } }
+      "get": {
+        "operationId": "getCarteGriseDossier",
+        "tags": [
+          "Carte grise"
+        ],
+        "summary": "Lire un dossier privé",
+        "security": [
+          {
+            "AdminBearer": []
+          },
+          {
+            "DossierToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/JsonSuccess"
+          },
+          "403": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "404": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
     },
     "/api/admin/vehicle-documents": {
-      "get": { "operationId": "listVehicleDocuments", "tags": ["Carte grise", "Admin"], "summary": "Lister les dossiers carte grise", "security": [{ "AdminBearer": [] }], "parameters": [{ "name": "status", "in": "query", "schema": { "type": "string" } }, { "name": "q", "in": "query", "schema": { "type": "string" } }], "responses": { "200": { "$ref": "#/components/responses/JsonSuccess" }, "default": { "$ref": "#/components/responses/ApiError" } } }
+      "get": {
+        "operationId": "listVehicleDocuments",
+        "tags": [
+          "Carte grise",
+          "Admin"
+        ],
+        "summary": "Lister les dossiers carte grise",
+        "security": [
+          {
+            "AdminBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/JsonSuccess"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
     },
     "/api/admin/vehicle-documents/{id}/signed-url": {
-      "post": { "operationId": "createVehicleDocumentSignedUrl", "tags": ["Carte grise", "Admin"], "summary": "Émettre une URL signée de document privé", "security": [{ "AdminBearer": [] }], "parameters": [{ "$ref": "#/components/parameters/Id" }], "requestBody": { "$ref": "#/components/requestBodies/JsonObject" }, "responses": { "200": { "$ref": "#/components/responses/JsonSuccess" }, "404": { "$ref": "#/components/responses/ApiError" }, "default": { "$ref": "#/components/responses/ApiError" } } }
+      "post": {
+        "operationId": "createVehicleDocumentSignedUrl",
+        "tags": [
+          "Carte grise",
+          "Admin"
+        ],
+        "summary": "Émettre une URL signée de document privé",
+        "security": [
+          {
+            "AdminBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "requestBody": {
+          "$ref": "#/components/requestBodies/JsonObject"
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/JsonSuccess"
+          },
+          "404": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
     },
     "/api/admin/vehicle-documents/{id}/transition": {
-      "post": { "operationId": "transitionVehicleDocument", "tags": ["Carte grise", "Admin"], "summary": "Changer le statut d’un dossier", "security": [{ "AdminBearer": [] }], "parameters": [{ "$ref": "#/components/parameters/Id" }], "requestBody": { "$ref": "#/components/requestBodies/JsonObject" }, "responses": { "200": { "$ref": "#/components/responses/JsonSuccess" }, "400": { "$ref": "#/components/responses/ApiError" }, "default": { "$ref": "#/components/responses/ApiError" } } }
+      "post": {
+        "operationId": "transitionVehicleDocument",
+        "tags": [
+          "Carte grise",
+          "Admin"
+        ],
+        "summary": "Changer le statut d’un dossier",
+        "security": [
+          {
+            "AdminBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "requestBody": {
+          "$ref": "#/components/requestBodies/JsonObject"
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/JsonSuccess"
+          },
+          "400": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
     },
     "/api/admin/vehicle-documents/{id}/purge": {
-      "post": { "operationId": "purgeVehicleDocument", "tags": ["Carte grise", "Admin"], "summary": "Purger les fichiers d’un dossier", "security": [{ "AdminBearer": [] }], "parameters": [{ "$ref": "#/components/parameters/Id" }], "responses": { "200": { "$ref": "#/components/responses/JsonSuccess" }, "404": { "$ref": "#/components/responses/ApiError" }, "default": { "$ref": "#/components/responses/ApiError" } } }
+      "post": {
+        "operationId": "purgeVehicleDocument",
+        "tags": [
+          "Carte grise",
+          "Admin"
+        ],
+        "summary": "Purger les fichiers d’un dossier",
+        "security": [
+          {
+            "AdminBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/JsonSuccess"
+          },
+          "404": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
     },
     "/api/network/workshops/discover": {
-      "get": { "operationId": "discoverWorkshops", "tags": ["Network"], "summary": "Découvrir les ateliers", "parameters": [{ "name": "city", "in": "query", "schema": { "type": "string" } }, { "name": "q", "in": "query", "schema": { "type": "string" } }, { "name": "openNow", "in": "query", "schema": { "type": "boolean" } }, { "name": "service", "in": "query", "schema": { "type": "string", "enum": ["pickup", "delivery", "installation"] } }, { "name": "format", "in": "query", "schema": { "type": "string" } }, { "name": "quantityMode", "in": "query", "schema": { "type": "string", "enum": ["single", "pair", "moto"] } }, { "name": "lang", "in": "query", "schema": { "type": "string", "enum": ["fr", "ar"] } }, { "name": "lat", "in": "query", "schema": { "type": "number" } }, { "name": "lng", "in": "query", "schema": { "type": "number" } }, { "name": "radiusKm", "in": "query", "schema": { "type": "number" } }], "responses": { "200": { "$ref": "#/components/responses/JsonSuccess" }, "500": { "$ref": "#/components/responses/ApiError" }, "default": { "$ref": "#/components/responses/ApiError" } } }
+      "get": {
+        "operationId": "discoverWorkshops",
+        "tags": [
+          "Network"
+        ],
+        "summary": "Découvrir les ateliers",
+        "parameters": [
+          {
+            "name": "city",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "openNow",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "service",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "pickup",
+                "delivery",
+                "installation"
+              ]
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "quantityMode",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "single",
+                "pair",
+                "moto"
+              ]
+            }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "fr",
+                "ar"
+              ]
+            }
+          },
+          {
+            "name": "lat",
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "lng",
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "radiusKm",
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/JsonSuccess"
+          },
+          "500": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
     },
     "/api/network/config": {
-      "get": { "operationId": "getNetworkConfig", "tags": ["Network"], "summary": "Lire la configuration réseau", "responses": { "200": { "$ref": "#/components/responses/JsonSuccess" }, "default": { "$ref": "#/components/responses/ApiError" } } }
+      "get": {
+        "operationId": "getNetworkConfig",
+        "tags": [
+          "Network"
+        ],
+        "summary": "Lire la configuration réseau",
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/JsonSuccess"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
     },
     "/api/network/partners": {
-      "get": { "operationId": "searchNetworkPartners", "tags": ["Network"], "summary": "Rechercher les partenaires publics", "parameters": [{ "name": "city", "in": "query", "schema": { "type": "string" } }, { "name": "q", "in": "query", "schema": { "type": "string" } }, { "name": "format", "in": "query", "schema": { "type": "string" } }, { "name": "quantityMode", "in": "query", "schema": { "type": "string" } }, { "name": "service", "in": "query", "schema": { "type": "string" } }, { "name": "lat", "in": "query", "schema": { "type": "number" } }, { "name": "lng", "in": "query", "schema": { "type": "number" } }], "responses": { "200": { "$ref": "#/components/responses/JsonSuccess" }, "default": { "$ref": "#/components/responses/ApiError" } } }
+      "get": {
+        "operationId": "searchNetworkPartners",
+        "tags": [
+          "Network"
+        ],
+        "summary": "Rechercher les partenaires publics",
+        "parameters": [
+          {
+            "name": "city",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "quantityMode",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "service",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "lat",
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "lng",
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/JsonSuccess"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
     },
     "/api/network/partners/register": {
-      "post": { "operationId": "registerNetworkPartner", "tags": ["Network", "Partner"], "summary": "Inscrire un partenaire (non activé)", "description": "Les documents de vérification ne doivent être que synthétiques en POC.", "requestBody": { "$ref": "#/components/requestBodies/PartnerRegistration" }, "responses": { "201": { "$ref": "#/components/responses/CreatedJson" }, "400": { "$ref": "#/components/responses/ApiError" }, "409": { "$ref": "#/components/responses/ApiError" }, "default": { "$ref": "#/components/responses/ApiError" } } }
+      "post": {
+        "operationId": "registerNetworkPartner",
+        "tags": [
+          "Network",
+          "Partner"
+        ],
+        "summary": "Inscrire un partenaire (non activé)",
+        "description": "Les documents de vérification ne doivent être que synthétiques en POC.",
+        "requestBody": {
+          "$ref": "#/components/requestBodies/PartnerRegistration"
+        },
+        "responses": {
+          "201": {
+            "$ref": "#/components/responses/CreatedJson"
+          },
+          "400": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "409": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
     },
     "/api/network/auth/register-customer": {
-      "post": { "operationId": "registerNetworkCustomer", "tags": ["Auth", "Network"], "summary": "Créer un compte client réseau", "requestBody": { "$ref": "#/components/requestBodies/CustomerRegistration" }, "responses": { "201": { "$ref": "#/components/responses/CreatedJson" }, "400": { "$ref": "#/components/responses/ApiError" }, "409": { "$ref": "#/components/responses/ApiError" }, "default": { "$ref": "#/components/responses/ApiError" } } }
+      "post": {
+        "operationId": "registerNetworkCustomer",
+        "tags": [
+          "Auth",
+          "Network"
+        ],
+        "summary": "Créer un compte client réseau",
+        "requestBody": {
+          "$ref": "#/components/requestBodies/CustomerRegistration"
+        },
+        "responses": {
+          "201": {
+            "$ref": "#/components/responses/CreatedJson"
+          },
+          "400": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "409": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
     },
     "/api/network/auth/login": {
-      "post": { "operationId": "loginNetworkUser", "tags": ["Auth", "Network"], "summary": "Connexion client/partenaire réseau", "requestBody": { "$ref": "#/components/requestBodies/Credentials" }, "responses": { "200": { "$ref": "#/components/responses/JsonSuccess" }, "401": { "$ref": "#/components/responses/ApiError" }, "default": { "$ref": "#/components/responses/ApiError" } } }
+      "post": {
+        "operationId": "loginNetworkUser",
+        "tags": [
+          "Auth",
+          "Network"
+        ],
+        "summary": "Connexion client/partenaire réseau",
+        "requestBody": {
+          "$ref": "#/components/requestBodies/Credentials"
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/JsonSuccess"
+          },
+          "401": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
     },
     "/api/network/auth/pilot-partner-session": {
-      "post": { "operationId": "createPilotPartnerSession", "tags": ["Auth", "Network"], "summary": "Ouvrir une session atelier de démonstration", "description": "Désactivé en production; réservé aux partenaires MOCK_PILOT_DATA.", "requestBody": { "$ref": "#/components/requestBodies/JsonObject" }, "responses": { "200": { "$ref": "#/components/responses/JsonSuccess" }, "403": { "$ref": "#/components/responses/ApiError" }, "404": { "$ref": "#/components/responses/ApiError" }, "default": { "$ref": "#/components/responses/ApiError" } } }
+      "post": {
+        "operationId": "createPilotPartnerSession",
+        "tags": [
+          "Auth",
+          "Network"
+        ],
+        "summary": "Ouvrir une session atelier de démonstration",
+        "description": "Désactivé en production; réservé aux partenaires MOCK_PILOT_DATA.",
+        "requestBody": {
+          "$ref": "#/components/requestBodies/JsonObject"
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/JsonSuccess"
+          },
+          "403": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "404": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
     },
     "/api/network/orders": {
-      "post": { "operationId": "createNetworkOrder", "tags": ["Orders", "Network"], "summary": "Créer une commande réseau", "security": [{}, { "NetworkBearer": [] }], "parameters": [{ "name": "Idempotency-Key", "in": "header", "required": false, "schema": { "type": "string" } }], "requestBody": { "$ref": "#/components/requestBodies/NetworkOrder" }, "responses": { "201": { "$ref": "#/components/responses/CreatedJson" }, "200": { "$ref": "#/components/responses/JsonSuccess" }, "400": { "$ref": "#/components/responses/ApiError" }, "default": { "$ref": "#/components/responses/ApiError" } } }
+      "post": {
+        "operationId": "createNetworkOrder",
+        "tags": [
+          "Orders",
+          "Network"
+        ],
+        "summary": "Créer une commande réseau",
+        "security": [
+          {},
+          {
+            "NetworkBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "$ref": "#/components/requestBodies/NetworkOrder"
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/JsonSuccess"
+          },
+          "201": {
+            "$ref": "#/components/responses/CreatedJson"
+          },
+          "400": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
     },
     "/api/network/orders/mine": {
-      "get": { "operationId": "listMyNetworkOrders", "tags": ["Orders", "Network"], "summary": "Lister les commandes du client authentifié", "security": [{ "NetworkBearer": [] }], "responses": { "200": { "$ref": "#/components/responses/JsonSuccess" }, "401": { "$ref": "#/components/responses/ApiError" }, "default": { "$ref": "#/components/responses/ApiError" } } }
+      "get": {
+        "operationId": "listMyNetworkOrders",
+        "tags": [
+          "Orders",
+          "Network"
+        ],
+        "summary": "Lister les commandes du client authentifié",
+        "security": [
+          {
+            "NetworkBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/JsonSuccess"
+          },
+          "401": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
     },
     "/api/network/orders/{id}/status": {
-      "get": { "operationId": "getNetworkOrderStatus", "tags": ["Orders", "Network"], "summary": "Lire un état de commande avec PII masquée", "parameters": [{ "$ref": "#/components/parameters/Id" }], "responses": { "200": { "$ref": "#/components/responses/JsonSuccess" }, "404": { "$ref": "#/components/responses/ApiError" }, "default": { "$ref": "#/components/responses/ApiError" } } }
+      "get": {
+        "operationId": "getNetworkOrderStatus",
+        "tags": [
+          "Orders",
+          "Network"
+        ],
+        "summary": "Lire un état de commande avec PII masquée",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/JsonSuccess"
+          },
+          "404": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
     },
     "/api/network/orders/{id}/advance-cascade": {
-      "post": { "operationId": "advanceNetworkOrderCascade", "tags": ["Orders", "Network"], "summary": "Avancer la cascade réseau", "security": [{}, { "NetworkBearer": [] }], "parameters": [{ "$ref": "#/components/parameters/Id" }], "responses": { "200": { "$ref": "#/components/responses/JsonSuccess" }, "404": { "$ref": "#/components/responses/ApiError" }, "default": { "$ref": "#/components/responses/ApiError" } } }
+      "post": {
+        "operationId": "advanceNetworkOrderCascade",
+        "tags": [
+          "Orders",
+          "Network"
+        ],
+        "summary": "Avancer la cascade réseau",
+        "security": [
+          {},
+          {
+            "NetworkBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/JsonSuccess"
+          },
+          "404": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
     },
     "/api/network/orders/{id}/dispute": {
-      "post": { "operationId": "openNetworkOrderDispute", "tags": ["Orders", "Network"], "summary": "Ouvrir un litige", "security": [{ "NetworkBearer": [] }], "parameters": [{ "$ref": "#/components/parameters/Id" }], "requestBody": { "$ref": "#/components/requestBodies/JsonObject" }, "responses": { "200": { "$ref": "#/components/responses/JsonSuccess" }, "400": { "$ref": "#/components/responses/ApiError" }, "403": { "$ref": "#/components/responses/ApiError" }, "default": { "$ref": "#/components/responses/ApiError" } } }
+      "post": {
+        "operationId": "openNetworkOrderDispute",
+        "tags": [
+          "Orders",
+          "Network"
+        ],
+        "summary": "Ouvrir un litige",
+        "security": [
+          {
+            "NetworkBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "requestBody": {
+          "$ref": "#/components/requestBodies/JsonObject"
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/JsonSuccess"
+          },
+          "400": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "403": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
     },
     "/api/network/orders/{id}/review": {
-      "post": { "operationId": "reviewNetworkOrder", "tags": ["Orders", "Network"], "summary": "Publier un avis après commande terminée", "security": [{ "NetworkBearer": [] }], "parameters": [{ "$ref": "#/components/parameters/Id" }], "requestBody": { "$ref": "#/components/requestBodies/JsonObject" }, "responses": { "201": { "$ref": "#/components/responses/CreatedJson" }, "400": { "$ref": "#/components/responses/ApiError" }, "409": { "$ref": "#/components/responses/ApiError" }, "default": { "$ref": "#/components/responses/ApiError" } } }
+      "post": {
+        "operationId": "reviewNetworkOrder",
+        "tags": [
+          "Orders",
+          "Network"
+        ],
+        "summary": "Publier un avis après commande terminée",
+        "security": [
+          {
+            "NetworkBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "requestBody": {
+          "$ref": "#/components/requestBodies/JsonObject"
+        },
+        "responses": {
+          "201": {
+            "$ref": "#/components/responses/CreatedJson"
+          },
+          "400": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "409": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
     },
     "/api/partner/me": {
-      "get": { "operationId": "getPartnerMe", "tags": ["Partner"], "summary": "Lire son espace partenaire", "security": [{ "NetworkBearer": [] }], "responses": { "200": { "$ref": "#/components/responses/JsonSuccess" }, "401": { "$ref": "#/components/responses/ApiError" }, "403": { "$ref": "#/components/responses/ApiError" }, "default": { "$ref": "#/components/responses/ApiError" } } },
-      "patch": { "operationId": "updatePartnerMe", "tags": ["Partner"], "summary": "Mettre à jour son profil partenaire", "security": [{ "NetworkBearer": [] }], "requestBody": { "$ref": "#/components/requestBodies/JsonObject" }, "responses": { "200": { "$ref": "#/components/responses/JsonSuccess" }, "401": { "$ref": "#/components/responses/ApiError" }, "default": { "$ref": "#/components/responses/ApiError" } } }
+      "get": {
+        "operationId": "getPartnerMe",
+        "tags": [
+          "Partner"
+        ],
+        "summary": "Lire son espace partenaire",
+        "security": [
+          {
+            "NetworkBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/JsonSuccess"
+          },
+          "401": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "403": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      },
+      "patch": {
+        "operationId": "updatePartnerMe",
+        "tags": [
+          "Partner"
+        ],
+        "summary": "Mettre à jour son profil partenaire",
+        "security": [
+          {
+            "NetworkBearer": []
+          }
+        ],
+        "requestBody": {
+          "$ref": "#/components/requestBodies/JsonObject"
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/JsonSuccess"
+          },
+          "401": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
     },
     "/api/partner/offers": {
-      "get": { "operationId": "listPartnerOffers", "tags": ["Partner"], "summary": "Lister ses offres partenaires", "security": [{ "NetworkBearer": [] }], "responses": { "200": { "$ref": "#/components/responses/JsonSuccess" }, "default": { "$ref": "#/components/responses/ApiError" } } }
+      "get": {
+        "operationId": "listPartnerOffers",
+        "tags": [
+          "Partner"
+        ],
+        "summary": "Lister ses offres partenaires",
+        "security": [
+          {
+            "NetworkBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/JsonSuccess"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
     },
     "/api/partner/offers/{offerId}/respond": {
-      "post": { "operationId": "respondToPartnerOffer", "tags": ["Partner"], "summary": "Accepter ou refuser une offre", "security": [{ "NetworkBearer": [] }], "parameters": [{ "name": "offerId", "in": "path", "required": true, "schema": { "type": "string" } }], "requestBody": { "$ref": "#/components/requestBodies/JsonObject" }, "responses": { "200": { "$ref": "#/components/responses/JsonSuccess" }, "403": { "$ref": "#/components/responses/ApiError" }, "404": { "$ref": "#/components/responses/ApiError" }, "409": { "$ref": "#/components/responses/ApiError" }, "default": { "$ref": "#/components/responses/ApiError" } } }
+      "post": {
+        "operationId": "respondToPartnerOffer",
+        "tags": [
+          "Partner"
+        ],
+        "summary": "Accepter ou refuser une offre",
+        "security": [
+          {
+            "NetworkBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "offerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "$ref": "#/components/requestBodies/JsonObject"
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/JsonSuccess"
+          },
+          "403": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "404": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "409": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
     },
     "/api/partner/orders": {
-      "get": { "operationId": "listPartnerOrders", "tags": ["Partner", "Orders"], "summary": "Lister ses commandes partenaire", "security": [{ "NetworkBearer": [] }], "responses": { "200": { "$ref": "#/components/responses/JsonSuccess" }, "default": { "$ref": "#/components/responses/ApiError" } } }
+      "get": {
+        "operationId": "listPartnerOrders",
+        "tags": [
+          "Partner",
+          "Orders"
+        ],
+        "summary": "Lister ses commandes partenaire",
+        "security": [
+          {
+            "NetworkBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/JsonSuccess"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
     },
     "/api/partner/orders/{id}/transition": {
-      "post": { "operationId": "transitionPartnerOrder", "tags": ["Partner", "Orders"], "summary": "Changer le statut d’une commande partenaire", "security": [{ "NetworkBearer": [] }], "parameters": [{ "$ref": "#/components/parameters/Id" }], "requestBody": { "$ref": "#/components/requestBodies/JsonObject" }, "responses": { "200": { "$ref": "#/components/responses/JsonSuccess" }, "400": { "$ref": "#/components/responses/ApiError" }, "403": { "$ref": "#/components/responses/ApiError" }, "404": { "$ref": "#/components/responses/ApiError" }, "429": { "$ref": "#/components/responses/ApiError" }, "default": { "$ref": "#/components/responses/ApiError" } } }
+      "post": {
+        "operationId": "transitionPartnerOrder",
+        "tags": [
+          "Partner",
+          "Orders"
+        ],
+        "summary": "Changer le statut d’une commande partenaire",
+        "security": [
+          {
+            "NetworkBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "requestBody": {
+          "$ref": "#/components/requestBodies/JsonObject"
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/JsonSuccess"
+          },
+          "400": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "403": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "404": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
     },
     "/api/partner/ledger": {
-      "get": { "operationId": "getPartnerLedger", "tags": ["Partner"], "summary": "Lire son ledger partenaire", "security": [{ "NetworkBearer": [] }], "responses": { "200": { "$ref": "#/components/responses/JsonSuccess" }, "default": { "$ref": "#/components/responses/ApiError" } } }
+      "get": {
+        "operationId": "getPartnerLedger",
+        "tags": [
+          "Partner"
+        ],
+        "summary": "Lire son ledger partenaire",
+        "security": [
+          {
+            "NetworkBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/JsonSuccess"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
     },
     "/api/partner/orders/{id}/kyc/signed-url": {
-      "post": { "operationId": "createPartnerKycSignedUrl", "tags": ["KYC", "Partner"], "summary": "Émettre une URL KYC de sa commande affectée", "security": [{ "NetworkBearer": [] }], "parameters": [{ "$ref": "#/components/parameters/Id" }], "responses": { "200": { "$ref": "#/components/responses/JsonSuccess" }, "403": { "$ref": "#/components/responses/ApiError" }, "404": { "$ref": "#/components/responses/ApiError" }, "default": { "$ref": "#/components/responses/ApiError" } } }
+      "post": {
+        "operationId": "createPartnerKycSignedUrl",
+        "tags": [
+          "KYC",
+          "Partner"
+        ],
+        "summary": "Émettre une URL KYC de sa commande affectée",
+        "security": [
+          {
+            "NetworkBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/JsonSuccess"
+          },
+          "403": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "404": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
     },
     "/api/admin/network/partners": {
-      "get": { "operationId": "listNetworkPartnersAdmin", "tags": ["Network", "Admin"], "summary": "Lister les partenaires (admin réseau)", "security": [{ "NetworkBearer": [] }], "responses": { "200": { "$ref": "#/components/responses/JsonSuccess" }, "default": { "$ref": "#/components/responses/ApiError" } } }
+      "get": {
+        "operationId": "listNetworkPartnersAdmin",
+        "tags": [
+          "Network",
+          "Admin"
+        ],
+        "summary": "Lister les partenaires (admin réseau)",
+        "security": [
+          {
+            "NetworkBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/JsonSuccess"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
     },
     "/api/admin/network/partners/{id}/status": {
-      "post": { "operationId": "updateNetworkPartnerStatus", "tags": ["Network", "Admin"], "summary": "Changer le statut/commission partenaire", "security": [{ "NetworkBearer": [] }], "parameters": [{ "$ref": "#/components/parameters/Id" }], "requestBody": { "$ref": "#/components/requestBodies/JsonObject" }, "responses": { "200": { "$ref": "#/components/responses/JsonSuccess" }, "400": { "$ref": "#/components/responses/ApiError" }, "404": { "$ref": "#/components/responses/ApiError" }, "default": { "$ref": "#/components/responses/ApiError" } } }
+      "post": {
+        "operationId": "updateNetworkPartnerStatus",
+        "tags": [
+          "Network",
+          "Admin"
+        ],
+        "summary": "Changer le statut/commission partenaire",
+        "security": [
+          {
+            "NetworkBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "requestBody": {
+          "$ref": "#/components/requestBodies/JsonObject"
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/JsonSuccess"
+          },
+          "400": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "404": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
     },
     "/api/admin/network/partners/{id}/doc-signed-url": {
-      "post": { "operationId": "createPartnerDocumentSignedUrl", "tags": ["Network", "Admin", "KYC"], "summary": "Émettre une URL signée de justificatif partenaire", "security": [{ "NetworkBearer": [] }], "parameters": [{ "$ref": "#/components/parameters/Id" }], "requestBody": { "$ref": "#/components/requestBodies/JsonObject" }, "responses": { "200": { "$ref": "#/components/responses/JsonSuccess" }, "404": { "$ref": "#/components/responses/ApiError" }, "default": { "$ref": "#/components/responses/ApiError" } } }
+      "post": {
+        "operationId": "createPartnerDocumentSignedUrl",
+        "tags": [
+          "Network",
+          "Admin",
+          "KYC"
+        ],
+        "summary": "Émettre une URL signée de justificatif partenaire",
+        "security": [
+          {
+            "NetworkBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "requestBody": {
+          "$ref": "#/components/requestBodies/JsonObject"
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/JsonSuccess"
+          },
+          "404": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
     },
     "/api/admin/network/orders": {
-      "get": { "operationId": "listNetworkOrdersAdmin", "tags": ["Network", "Orders", "Admin"], "summary": "Lister commandes et offres réseau", "security": [{ "NetworkBearer": [] }], "responses": { "200": { "$ref": "#/components/responses/JsonSuccess" }, "default": { "$ref": "#/components/responses/ApiError" } } }
+      "get": {
+        "operationId": "listNetworkOrdersAdmin",
+        "tags": [
+          "Network",
+          "Orders",
+          "Admin"
+        ],
+        "summary": "Lister commandes et offres réseau",
+        "security": [
+          {
+            "NetworkBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/JsonSuccess"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
     },
     "/api/admin/network/orders/{id}/override-partner": {
-      "post": { "operationId": "overrideNetworkOrderPartner", "tags": ["Network", "Orders", "Admin"], "summary": "Affecter manuellement un partenaire", "security": [{ "NetworkBearer": [] }], "parameters": [{ "$ref": "#/components/parameters/Id" }], "requestBody": { "$ref": "#/components/requestBodies/JsonObject" }, "responses": { "200": { "$ref": "#/components/responses/JsonSuccess" }, "400": { "$ref": "#/components/responses/ApiError" }, "404": { "$ref": "#/components/responses/ApiError" }, "default": { "$ref": "#/components/responses/ApiError" } } }
+      "post": {
+        "operationId": "overrideNetworkOrderPartner",
+        "tags": [
+          "Network",
+          "Orders",
+          "Admin"
+        ],
+        "summary": "Affecter manuellement un partenaire",
+        "security": [
+          {
+            "NetworkBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "requestBody": {
+          "$ref": "#/components/requestBodies/JsonObject"
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/JsonSuccess"
+          },
+          "400": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "404": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
     },
     "/api/admin/network/orders/{id}/resolve-dispute": {
-      "post": { "operationId": "resolveNetworkOrderDispute", "tags": ["Network", "Orders", "Admin"], "summary": "Résoudre un litige réseau", "security": [{ "NetworkBearer": [] }], "parameters": [{ "$ref": "#/components/parameters/Id" }], "requestBody": { "$ref": "#/components/requestBodies/JsonObject" }, "responses": { "200": { "$ref": "#/components/responses/JsonSuccess" }, "404": { "$ref": "#/components/responses/ApiError" }, "409": { "$ref": "#/components/responses/ApiError" }, "default": { "$ref": "#/components/responses/ApiError" } } }
+      "post": {
+        "operationId": "resolveNetworkOrderDispute",
+        "tags": [
+          "Network",
+          "Orders",
+          "Admin"
+        ],
+        "summary": "Résoudre un litige réseau",
+        "security": [
+          {
+            "NetworkBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "requestBody": {
+          "$ref": "#/components/requestBodies/JsonObject"
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/JsonSuccess"
+          },
+          "404": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "409": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
     },
     "/api/admin/network/ledger": {
-      "get": { "operationId": "listNetworkLedgerAdmin", "tags": ["Network", "Admin"], "summary": "Lister le ledger réseau", "security": [{ "NetworkBearer": [] }], "responses": { "200": { "$ref": "#/components/responses/JsonSuccess" }, "default": { "$ref": "#/components/responses/ApiError" } } }
+      "get": {
+        "operationId": "listNetworkLedgerAdmin",
+        "tags": [
+          "Network",
+          "Admin"
+        ],
+        "summary": "Lister le ledger réseau",
+        "security": [
+          {
+            "NetworkBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/JsonSuccess"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
     },
     "/api/admin/network/ledger/{id}/settle": {
-      "post": { "operationId": "settleNetworkLedgerEntry", "tags": ["Network", "Admin"], "summary": "Régler une écriture ledger", "security": [{ "NetworkBearer": [] }], "parameters": [{ "$ref": "#/components/parameters/Id" }], "responses": { "200": { "$ref": "#/components/responses/JsonSuccess" }, "404": { "$ref": "#/components/responses/ApiError" }, "409": { "$ref": "#/components/responses/ApiError" }, "default": { "$ref": "#/components/responses/ApiError" } } }
+      "post": {
+        "operationId": "settleNetworkLedgerEntry",
+        "tags": [
+          "Network",
+          "Admin"
+        ],
+        "summary": "Régler une écriture ledger",
+        "security": [
+          {
+            "NetworkBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/JsonSuccess"
+          },
+          "404": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "409": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
     },
     "/api/admin/network/config": {
-      "put": { "operationId": "updateNetworkConfig", "tags": ["Network", "Admin"], "summary": "Mettre à jour la configuration réseau", "security": [{ "NetworkBearer": [] }], "requestBody": { "$ref": "#/components/requestBodies/JsonObject" }, "responses": { "200": { "$ref": "#/components/responses/JsonSuccess" }, "default": { "$ref": "#/components/responses/ApiError" } } }
+      "put": {
+        "operationId": "updateNetworkConfig",
+        "tags": [
+          "Network",
+          "Admin"
+        ],
+        "summary": "Mettre à jour la configuration réseau",
+        "security": [
+          {
+            "NetworkBearer": []
+          }
+        ],
+        "requestBody": {
+          "$ref": "#/components/requestBodies/JsonObject"
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/JsonSuccess"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
     },
     "/api/admin/network/export/{resource}": {
-      "get": { "operationId": "exportNetworkData", "tags": ["Network", "Admin"], "summary": "Exporter partenaires ou ledger réseau", "security": [{ "NetworkBearer": [] }], "parameters": [{ "name": "resource", "in": "path", "required": true, "schema": { "type": "string", "enum": ["ledger", "partners"] } }, { "name": "format", "in": "query", "schema": { "type": "string", "enum": ["json", "csv"] } }], "responses": { "200": { "$ref": "#/components/responses/ExportSuccess" }, "404": { "$ref": "#/components/responses/ApiError" }, "default": { "$ref": "#/components/responses/ApiError" } } }
+      "get": {
+        "operationId": "exportNetworkData",
+        "tags": [
+          "Network",
+          "Admin"
+        ],
+        "summary": "Exporter partenaires ou ledger réseau",
+        "security": [
+          {
+            "NetworkBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "resource",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ledger",
+                "partners"
+              ]
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "json",
+                "csv"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ExportSuccess"
+          },
+          "404": {
+            "$ref": "#/components/responses/ApiError"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "operationId": "getHealthStatus",
+        "summary": "Liveness and version metadata",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
+    },
+    "/health/ready": {
+      "get": {
+        "operationId": "getHealthReadiness",
+        "summary": "Readiness probe checking repositories and env configuration",
+        "responses": {
+          "200": {
+            "description": "Ready"
+          },
+          "503": {
+            "description": "Not ready"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
+    },
+    "/health/metrics": {
+      "get": {
+        "operationId": "getHealthMetrics",
+        "summary": "Prometheus text metrics",
+        "responses": {
+          "200": {
+            "description": "Metrics text"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
+    },
+    "/api/errors": {
+      "post": {
+        "operationId": "reportClientError",
+        "summary": "Best-effort client error telemetry",
+        "responses": {
+          "204": {
+            "description": "Accepted"
+          },
+          "default": {
+            "$ref": "#/components/responses/ApiError"
+          }
+        }
+      }
     }
   },
   "components": {
     "securitySchemes": {
-      "AdminBearer": { "type": "http", "scheme": "bearer", "bearerFormat": "JWT", "description": "Session admin/operator/readonly issuée par /api/auth." },
-      "NetworkBearer": { "type": "http", "scheme": "bearer", "bearerFormat": "JWT", "description": "Session réseau; les rôles autorisés dépendent de la route." },
-      "DossierToken": { "type": "apiKey", "in": "header", "name": "X-Dossier-Token", "description": "Jeton privé court associé à un dossier carte grise." }
+      "AdminBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Session admin/operator/readonly issuée par /api/auth."
+      },
+      "NetworkBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Session réseau; les rôles autorisés dépendent de la route."
+      },
+      "DossierToken": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Dossier-Token",
+        "description": "Jeton privé court associé à un dossier carte grise."
+      }
     },
     "parameters": {
-      "Id": { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+      "Id": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      }
     },
     "requestBodies": {
-      "JsonObject": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/JsonObject" } } } },
-      "Quote": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/QuoteRequest" } } } },
-      "CreateOrder": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CreateOrderRequest" } } } },
-      "AdminSetup": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AdminSetupRequest" } } } },
-      "Credentials": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CredentialsRequest" } } } },
-      "PartnerRegistration": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PartnerRegistrationRequest" } } } },
-      "CustomerRegistration": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CustomerRegistrationRequest" } } } },
-      "NetworkOrder": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/NetworkOrderRequest" } } } },
-      "FileUpload": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/FileUploadRequest" } } } },
-      "CreateDossier": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CreateDossierRequest" } } } },
-      "ReplaceDossierFile": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ReplaceDossierFileRequest" } } } },
-      "ReviewDossier": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ReviewDossierRequest" } } } }
+      "JsonObject": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/JsonObject"
+            }
+          }
+        }
+      },
+      "Quote": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/QuoteRequest"
+            }
+          }
+        }
+      },
+      "CreateOrder": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/CreateOrderRequest"
+            }
+          }
+        }
+      },
+      "AdminSetup": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/AdminSetupRequest"
+            }
+          }
+        }
+      },
+      "Credentials": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/CredentialsRequest"
+            }
+          }
+        }
+      },
+      "PartnerRegistration": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/PartnerRegistrationRequest"
+            }
+          }
+        }
+      },
+      "CustomerRegistration": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/CustomerRegistrationRequest"
+            }
+          }
+        }
+      },
+      "NetworkOrder": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/NetworkOrderRequest"
+            }
+          }
+        }
+      },
+      "FileUpload": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/FileUploadRequest"
+            }
+          }
+        }
+      },
+      "CreateDossier": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/CreateDossierRequest"
+            }
+          }
+        }
+      },
+      "ReplaceDossierFile": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ReplaceDossierFileRequest"
+            }
+          }
+        }
+      },
+      "ReviewDossier": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ReviewDossierRequest"
+            }
+          }
+        }
+      }
     },
     "responses": {
-      "JsonSuccess": { "description": "Réponse JSON réussie.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiEnvelope" } } } },
-      "CreatedJson": { "description": "Ressource créée.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiEnvelope" } } } },
-      "ApiError": { "description": "Réponse d’erreur standard; certaines validations ajoutent des détails métier.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorResponse" } } } },
-      "ExportSuccess": { "description": "Export JSON ou CSV selon le paramètre format.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/JsonValue" } }, "text/csv": { "schema": { "type": "string" } } } }
+      "JsonSuccess": {
+        "description": "Réponse JSON réussie.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiEnvelope"
+            }
+          }
+        }
+      },
+      "CreatedJson": {
+        "description": "Ressource créée.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiEnvelope"
+            }
+          }
+        }
+      },
+      "ApiError": {
+        "description": "Réponse d’erreur standard; certaines validations ajoutent des détails métier.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ApiErrorResponse"
+            }
+          }
+        }
+      },
+      "ExportSuccess": {
+        "description": "Export JSON ou CSV selon le paramètre format.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/JsonValue"
+            }
+          },
+          "text/csv": {
+            "schema": {
+              "type": "string"
+            }
+          }
+        }
+      }
     },
     "schemas": {
-      "JsonObject": { "type": "object", "description": "Objet JSON; les propriétés inconnues sont actuellement tolérées par plusieurs handlers POC.", "additionalProperties": true },
-      "JsonValue": { "description": "Valeur JSON ou enregistrement métier; le détail du DTO dépend de la ressource.", "oneOf": [{ "type": "object", "additionalProperties": true }, { "type": "array", "items": {} }, { "type": "string" }, { "type": "number" }, { "type": "boolean" }, { "type": "null" }] },
+      "JsonObject": {
+        "type": "object",
+        "description": "Objet JSON; les propriétés inconnues sont actuellement tolérées par plusieurs handlers POC.",
+        "additionalProperties": true
+      },
+      "JsonValue": {
+        "description": "Valeur JSON ou enregistrement métier; le détail du DTO dépend de la ressource.",
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": true
+          },
+          {
+            "type": "array",
+            "items": {}
+          },
+          {
+            "type": "string"
+          },
+          {
+            "type": "number"
+          },
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
       "ApiEnvelope": {
         "type": "object",
         "description": "Enveloppe JSON POC. Les enregistrements imbriqués restent définis par les types métier existants sous src/types.",
         "properties": {
-          "ok": { "type": "boolean" },
-          "service": { "type": "string" },
-          "setupRequired": { "type": "boolean" },
-          "envConfigured": { "type": "boolean" },
-          "token": { "type": "string" },
-          "demoMode": { "type": "boolean" },
-          "user": { "$ref": "#/components/schemas/UserDto" },
-          "pricing": { "$ref": "#/components/schemas/JsonObject" },
-          "settings": { "$ref": "#/components/schemas/JsonObject" },
-          "config": { "$ref": "#/components/schemas/JsonObject" },
-          "accounts": { "type": "array", "items": { "$ref": "#/components/schemas/AdminAccountDto" } },
-          "account": { "$ref": "#/components/schemas/AdminAccountDto" },
-          "orders": { "type": "array", "items": { "oneOf": [{ "$ref": "#/components/schemas/AdminOrderDto" }, { "$ref": "#/components/schemas/NetworkOrderDto" }] } },
-          "order": { "oneOf": [{ "$ref": "#/components/schemas/AdminOrderDto" }, { "$ref": "#/components/schemas/NetworkOrderDto" }] },
-          "snapshot": { "$ref": "#/components/schemas/JsonObject" },
-          "changedCount": { "type": "integer" },
-          "url": { "type": "string" },
-          "ttlSeconds": { "type": "integer" },
-          "dossierToken": { "type": "string" },
-          "dossier": { "$ref": "#/components/schemas/CarteGriseDossierDto" },
-          "dossiers": { "type": "array", "items": { "$ref": "#/components/schemas/CarteGriseDossierDto" } },
-          "allowRegulatoryOverride": { "type": "boolean" },
-          "purgedCount": { "type": "integer" },
-          "partners": { "type": "array", "items": { "$ref": "#/components/schemas/PartnerDto" } },
-          "partner": { "$ref": "#/components/schemas/PartnerDto" },
-          "stats": { "$ref": "#/components/schemas/JsonObject" },
-          "reviews": { "type": "array", "items": { "$ref": "#/components/schemas/JsonObject" } },
-          "pilotConfig": { "$ref": "#/components/schemas/JsonObject" },
-          "offers": { "type": "array", "items": { "$ref": "#/components/schemas/DispatchOfferDto" } },
-          "offer": { "$ref": "#/components/schemas/DispatchOfferDto" },
-          "initialOffer": { "oneOf": [{ "$ref": "#/components/schemas/JsonObject" }, { "type": "null" }] },
-          "rankedCandidates": { "type": "array", "items": { "$ref": "#/components/schemas/JsonObject" } },
-          "entries": { "type": "array", "items": { "$ref": "#/components/schemas/CommissionLedgerEntryDto" } },
-          "entry": { "$ref": "#/components/schemas/CommissionLedgerEntryDto" },
-          "ledgerEntry": { "oneOf": [{ "$ref": "#/components/schemas/CommissionLedgerEntryDto" }, { "type": "null" }] },
-          "review": { "$ref": "#/components/schemas/PartnerReviewDto" },
-          "partnerRatingAvg": { "type": "number" },
-          "listings": { "type": "array", "items": { "$ref": "#/components/schemas/JsonObject" } },
-          "meta": { "$ref": "#/components/schemas/JsonObject" },
-          "customerToken": { "type": "string" },
-          "deduplicated": { "type": "boolean" },
-          "fileId": { "type": "string" },
-          "originalName": { "type": "string" },
-          "mimeType": { "type": "string" },
-          "side": { "type": "string", "enum": ["recto", "verso"] },
-          "status": { "type": "string" },
-          "expiresAt": { "type": "string", "format": "date-time" },
-          "carrier": { "type": "string" },
-          "parcelNumber": { "type": "string" },
-          "whatsappUrl": { "type": "string", "format": "uri" },
-          "redacted": { "type": "boolean" },
-          "expiredChanged": { "type": "boolean" },
-          "cascadedOffer": { "oneOf": [{ "$ref": "#/components/schemas/JsonObject" }, { "type": "null" }] },
-          "whatsappNotify": { "$ref": "#/components/schemas/JsonObject" },
-          "totalCount": { "type": "integer" },
-          "logs": { "type": "array", "items": { "$ref": "#/components/schemas/ServerAuditDto" } },
-          "regionCheck": { "$ref": "#/components/schemas/JsonObject" }
+          "ok": {
+            "type": "boolean"
+          },
+          "service": {
+            "type": "string"
+          },
+          "setupRequired": {
+            "type": "boolean"
+          },
+          "envConfigured": {
+            "type": "boolean"
+          },
+          "token": {
+            "type": "string"
+          },
+          "demoMode": {
+            "type": "boolean"
+          },
+          "user": {
+            "$ref": "#/components/schemas/UserDto"
+          },
+          "pricing": {
+            "$ref": "#/components/schemas/JsonObject"
+          },
+          "settings": {
+            "$ref": "#/components/schemas/JsonObject"
+          },
+          "config": {
+            "$ref": "#/components/schemas/JsonObject"
+          },
+          "accounts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminAccountDto"
+            }
+          },
+          "account": {
+            "$ref": "#/components/schemas/AdminAccountDto"
+          },
+          "orders": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/AdminOrderDto"
+                },
+                {
+                  "$ref": "#/components/schemas/NetworkOrderDto"
+                }
+              ]
+            }
+          },
+          "order": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AdminOrderDto"
+              },
+              {
+                "$ref": "#/components/schemas/NetworkOrderDto"
+              }
+            ]
+          },
+          "snapshot": {
+            "$ref": "#/components/schemas/JsonObject"
+          },
+          "changedCount": {
+            "type": "integer"
+          },
+          "url": {
+            "type": "string"
+          },
+          "ttlSeconds": {
+            "type": "integer"
+          },
+          "dossierToken": {
+            "type": "string"
+          },
+          "dossier": {
+            "$ref": "#/components/schemas/CarteGriseDossierDto"
+          },
+          "dossiers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CarteGriseDossierDto"
+            }
+          },
+          "allowRegulatoryOverride": {
+            "type": "boolean"
+          },
+          "purgedCount": {
+            "type": "integer"
+          },
+          "partners": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PartnerDto"
+            }
+          },
+          "partner": {
+            "$ref": "#/components/schemas/PartnerDto"
+          },
+          "stats": {
+            "$ref": "#/components/schemas/JsonObject"
+          },
+          "reviews": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JsonObject"
+            }
+          },
+          "pilotConfig": {
+            "$ref": "#/components/schemas/JsonObject"
+          },
+          "offers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DispatchOfferDto"
+            }
+          },
+          "offer": {
+            "$ref": "#/components/schemas/DispatchOfferDto"
+          },
+          "initialOffer": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/JsonObject"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rankedCandidates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JsonObject"
+            }
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CommissionLedgerEntryDto"
+            }
+          },
+          "entry": {
+            "$ref": "#/components/schemas/CommissionLedgerEntryDto"
+          },
+          "ledgerEntry": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CommissionLedgerEntryDto"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "review": {
+            "$ref": "#/components/schemas/PartnerReviewDto"
+          },
+          "partnerRatingAvg": {
+            "type": "number"
+          },
+          "listings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JsonObject"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/JsonObject"
+          },
+          "customerToken": {
+            "type": "string"
+          },
+          "deduplicated": {
+            "type": "boolean"
+          },
+          "fileId": {
+            "type": "string"
+          },
+          "originalName": {
+            "type": "string"
+          },
+          "mimeType": {
+            "type": "string"
+          },
+          "side": {
+            "type": "string",
+            "enum": [
+              "recto",
+              "verso"
+            ]
+          },
+          "status": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "carrier": {
+            "type": "string"
+          },
+          "parcelNumber": {
+            "type": "string"
+          },
+          "whatsappUrl": {
+            "type": "string",
+            "format": "uri"
+          },
+          "redacted": {
+            "type": "boolean"
+          },
+          "expiredChanged": {
+            "type": "boolean"
+          },
+          "cascadedOffer": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/JsonObject"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "whatsappNotify": {
+            "$ref": "#/components/schemas/JsonObject"
+          },
+          "totalCount": {
+            "type": "integer"
+          },
+          "logs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ServerAuditDto"
+            }
+          },
+          "regionCheck": {
+            "$ref": "#/components/schemas/JsonObject"
+          }
         },
         "additionalProperties": true
       },
       "ApiErrorResponse": {
         "type": "object",
-        "required": ["error"],
+        "required": [
+          "error"
+        ],
         "properties": {
-          "error": { "type": "string" },
-          "requestId": { "type": "string" },
-          "regionCheck": { "$ref": "#/components/schemas/JsonObject" }
+          "error": {
+            "type": "string"
+          },
+          "requestId": {
+            "type": "string"
+          },
+          "regionCheck": {
+            "$ref": "#/components/schemas/JsonObject"
+          }
         },
         "additionalProperties": true
       },
       "UserDto": {
         "type": "object",
         "properties": {
-          "id": { "type": "string" }, "email": { "type": "string", "format": "email" },
-          "displayName": { "type": "string" }, "role": { "type": "string" }, "partnerId": { "type": ["string", "null"] }
+          "id": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "partnerId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
         },
         "additionalProperties": true
       },
       "AdminAccountDto": {
         "type": "object",
         "properties": {
-          "id": { "type": "string" }, "email": { "type": "string", "format": "email" },
-          "displayName": { "type": "string" }, "role": { "type": "string", "enum": ["admin", "operator_kyc", "readonly"] },
-          "active": { "type": "boolean" }, "createdAt": { "type": "string", "format": "date-time" },
-          "lastLoginAt": { "type": ["string", "null"], "format": "date-time" }
+          "id": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "admin",
+              "operator_kyc",
+              "readonly"
+            ]
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lastLoginAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
         },
         "additionalProperties": true
       },
       "AdminOrderDto": {
         "type": "object",
         "properties": {
-          "id": { "type": "string" }, "createdAt": { "type": "string", "format": "date-time" },
-          "updatedAt": { "type": "string", "format": "date-time" }, "status": { "type": "string" },
-          "statusHistory": { "type": "array", "items": { "$ref": "#/components/schemas/JsonObject" } },
-          "isB2b": { "type": "boolean" }, "customer": { "$ref": "#/components/schemas/JsonObject" },
-          "plate": { "$ref": "#/components/schemas/JsonObject" }, "accessoryIds": { "type": "array", "items": { "type": "string" } },
-          "paymentMethod": { "type": "string", "enum": ["cod", "transfer", "cmi"] },
-          "carrier": { "type": "string" }, "parcelNumber": { "type": "string" },
-          "kycRequired": { "type": "boolean" }, "kycDocument": { "oneOf": [{ "$ref": "#/components/schemas/JsonObject" }, { "type": "null" }] },
-          "priceSnapshot": { "$ref": "#/components/schemas/JsonObject" }, "notes": { "type": "string" }
+          "id": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string"
+          },
+          "statusHistory": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JsonObject"
+            }
+          },
+          "isB2b": {
+            "type": "boolean"
+          },
+          "customer": {
+            "$ref": "#/components/schemas/JsonObject"
+          },
+          "plate": {
+            "$ref": "#/components/schemas/JsonObject"
+          },
+          "accessoryIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "paymentMethod": {
+            "type": "string",
+            "enum": [
+              "cod",
+              "transfer",
+              "cmi"
+            ]
+          },
+          "carrier": {
+            "type": "string"
+          },
+          "parcelNumber": {
+            "type": "string"
+          },
+          "kycRequired": {
+            "type": "boolean"
+          },
+          "kycDocument": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/JsonObject"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "priceSnapshot": {
+            "$ref": "#/components/schemas/JsonObject"
+          },
+          "notes": {
+            "type": "string"
+          }
         },
         "additionalProperties": true
       },
       "NetworkOrderDto": {
         "type": "object",
         "properties": {
-          "id": { "type": "string" }, "idempotencyKey": { "type": "string" }, "dataOrigin": { "type": "string" },
-          "routingMode": { "type": "string" }, "status": { "type": "string" }, "customerUserId": { "type": "string" },
-          "customerName": { "type": "string" }, "customerPhone": { "type": "string" }, "city": { "type": "string" },
-          "address": { "type": "string" }, "customerLocation": { "oneOf": [{ "$ref": "#/components/schemas/GeoPoint" }, { "type": "null" }] },
-          "plate": { "$ref": "#/components/schemas/JsonObject" }, "fulfillmentService": { "type": "string" },
-          "kycRequired": { "type": "boolean" }, "kycDocument": { "oneOf": [{ "$ref": "#/components/schemas/JsonObject" }, { "type": "null" }] },
-          "assignedPartnerId": { "type": ["string", "null"] }, "assignedPartnerTradeName": { "type": ["string", "null"] },
-          "rankedCandidateIds": { "type": "array", "items": { "type": "string" } }, "handoffPin": { "type": ["string", "null"], "description": "Émis à la création et non persisté en clair." },
-          "pricingSnapshot": { "$ref": "#/components/schemas/JsonObject" }, "commissionSnapshot": { "oneOf": [{ "$ref": "#/components/schemas/JsonObject" }, { "type": "null" }] },
-          "transitionHistory": { "type": "array", "items": { "$ref": "#/components/schemas/JsonObject" } },
-          "dispute": { "oneOf": [{ "$ref": "#/components/schemas/JsonObject" }, { "type": "null" }] },
-          "reviewId": { "type": ["string", "null"] }, "createdAt": { "type": "string", "format": "date-time" },
-          "updatedAt": { "type": "string", "format": "date-time" }, "completedAt": { "type": ["string", "null"], "format": "date-time" }
+          "id": {
+            "type": "string"
+          },
+          "idempotencyKey": {
+            "type": "string"
+          },
+          "dataOrigin": {
+            "type": "string"
+          },
+          "routingMode": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "customerUserId": {
+            "type": "string"
+          },
+          "customerName": {
+            "type": "string"
+          },
+          "customerPhone": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "customerLocation": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/GeoPoint"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "plate": {
+            "$ref": "#/components/schemas/JsonObject"
+          },
+          "fulfillmentService": {
+            "type": "string"
+          },
+          "kycRequired": {
+            "type": "boolean"
+          },
+          "kycDocument": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/JsonObject"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "assignedPartnerId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "assignedPartnerTradeName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "rankedCandidateIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "handoffPin": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Émis à la création et non persisté en clair."
+          },
+          "pricingSnapshot": {
+            "$ref": "#/components/schemas/JsonObject"
+          },
+          "commissionSnapshot": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/JsonObject"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "transitionHistory": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JsonObject"
+            }
+          },
+          "dispute": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/JsonObject"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reviewId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "completedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
         },
         "additionalProperties": true
       },
       "PartnerDto": {
         "type": "object",
         "properties": {
-          "id": { "type": "string" }, "dataOrigin": { "type": "string" }, "status": { "type": "string" },
-          "tradeName": { "type": "string" }, "legalName": { "type": "string" }, "registrationRef": { "type": "string" },
-          "googlePlaceId": { "type": ["string", "null"] }, "city": { "type": "string" }, "address": { "type": "string" },
-          "location": { "$ref": "#/components/schemas/GeoPoint" }, "coverageRadiusKm": { "type": "number" },
-          "phone": { "type": "string" }, "whatsapp": { "type": "string" }, "email": { "type": "string", "format": "email" },
-          "hours": { "$ref": "#/components/schemas/JsonObject" }, "services": { "type": "object", "additionalProperties": { "type": "boolean" } },
-          "formatRates": { "type": "array", "items": { "$ref": "#/components/schemas/JsonObject" } },
-          "deliveryFeeDh": { "type": "number" }, "installationFeeDh": { "type": "number" },
-          "dailyCapacity": { "type": "integer" }, "todayOrderCount": { "type": "integer" },
-          "isOpenManual": { "type": "boolean" }, "dispatchPaused": { "type": "boolean" },
-          "commissionRatePct": { "type": "number" }, "portfolioNotes": { "type": "array", "items": { "type": "string" } },
-          "ratingAvg": { "type": "number" }, "ratingCount": { "type": "integer" },
-          "acceptanceRatePct": { "type": "number" }, "slaOnTimePct": { "type": "number" },
-          "verificationDocs": { "type": "array", "items": { "$ref": "#/components/schemas/JsonObject" } },
-          "createdAt": { "type": "string", "format": "date-time" }, "verifiedAt": { "type": ["string", "null"], "format": "date-time" },
-          "activatedAt": { "type": ["string", "null"], "format": "date-time" }, "suspendedReason": { "type": ["string", "null"] }
+          "id": {
+            "type": "string"
+          },
+          "dataOrigin": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "tradeName": {
+            "type": "string"
+          },
+          "legalName": {
+            "type": "string"
+          },
+          "registrationRef": {
+            "type": "string"
+          },
+          "googlePlaceId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "city": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "location": {
+            "$ref": "#/components/schemas/GeoPoint"
+          },
+          "coverageRadiusKm": {
+            "type": "number"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "whatsapp": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "hours": {
+            "$ref": "#/components/schemas/JsonObject"
+          },
+          "services": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "boolean"
+            }
+          },
+          "formatRates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JsonObject"
+            }
+          },
+          "deliveryFeeDh": {
+            "type": "number"
+          },
+          "installationFeeDh": {
+            "type": "number"
+          },
+          "dailyCapacity": {
+            "type": "integer"
+          },
+          "todayOrderCount": {
+            "type": "integer"
+          },
+          "isOpenManual": {
+            "type": "boolean"
+          },
+          "dispatchPaused": {
+            "type": "boolean"
+          },
+          "commissionRatePct": {
+            "type": "number"
+          },
+          "portfolioNotes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "ratingAvg": {
+            "type": "number"
+          },
+          "ratingCount": {
+            "type": "integer"
+          },
+          "acceptanceRatePct": {
+            "type": "number"
+          },
+          "slaOnTimePct": {
+            "type": "number"
+          },
+          "verificationDocs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JsonObject"
+            }
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "verifiedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "activatedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "suspendedReason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
         },
         "additionalProperties": true
       },
       "CarteGriseDossierDto": {
         "type": "object",
         "properties": {
-          "id": { "type": "string" }, "dataOrigin": { "type": "string", "enum": ["LIVE", "MOCK_PILOT_DATA"] },
-          "status": { "type": "string" }, "rectoFile": { "$ref": "#/components/schemas/JsonObject" },
-          "versoFile": { "oneOf": [{ "$ref": "#/components/schemas/JsonObject" }, { "type": "null" }] },
-          "fileHistory": { "type": "array", "items": { "$ref": "#/components/schemas/JsonObject" } },
-          "ocrExtraction": { "$ref": "#/components/schemas/JsonObject" }, "reviewedFields": { "$ref": "#/components/schemas/JsonObject" },
-          "manuallyCorrectedFields": { "type": "array", "items": { "$ref": "#/components/schemas/JsonObject" } },
-          "regionCheck": { "$ref": "#/components/schemas/JsonObject" }, "vehicleHolder": { "$ref": "#/components/schemas/JsonObject" },
-          "requester": { "$ref": "#/components/schemas/JsonObject" }, "recipient": { "oneOf": [{ "$ref": "#/components/schemas/JsonObject" }, { "type": "null" }] },
-          "rejectionReason": { "type": ["string", "null"] }, "reviewedBy": { "type": ["string", "null"] },
-          "reviewedAt": { "type": ["string", "null"], "format": "date-time" }, "retentionDays": { "type": "integer" },
-          "retentionExpiresAt": { "type": "string", "format": "date-time" }, "orderId": { "type": ["string", "null"] },
-          "orderPriceSnapshotHash": { "type": ["string", "null"] }, "auditTrail": { "type": "array", "items": { "$ref": "#/components/schemas/JsonObject" } },
-          "createdAt": { "type": "string", "format": "date-time" }, "updatedAt": { "type": "string", "format": "date-time" }
+          "id": {
+            "type": "string"
+          },
+          "dataOrigin": {
+            "type": "string",
+            "enum": [
+              "LIVE",
+              "MOCK_PILOT_DATA"
+            ]
+          },
+          "status": {
+            "type": "string"
+          },
+          "rectoFile": {
+            "$ref": "#/components/schemas/JsonObject"
+          },
+          "versoFile": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/JsonObject"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fileHistory": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JsonObject"
+            }
+          },
+          "ocrExtraction": {
+            "$ref": "#/components/schemas/JsonObject"
+          },
+          "reviewedFields": {
+            "$ref": "#/components/schemas/JsonObject"
+          },
+          "manuallyCorrectedFields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JsonObject"
+            }
+          },
+          "regionCheck": {
+            "$ref": "#/components/schemas/JsonObject"
+          },
+          "vehicleHolder": {
+            "$ref": "#/components/schemas/JsonObject"
+          },
+          "requester": {
+            "$ref": "#/components/schemas/JsonObject"
+          },
+          "recipient": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/JsonObject"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rejectionReason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reviewedBy": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reviewedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "retentionDays": {
+            "type": "integer"
+          },
+          "retentionExpiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "orderId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "orderPriceSnapshotHash": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "auditTrail": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JsonObject"
+            }
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
         },
         "additionalProperties": true
       },
       "DispatchOfferDto": {
         "type": "object",
         "properties": {
-          "id": { "type": "string" }, "orderId": { "type": "string" }, "partnerId": { "type": "string" },
-          "partnerTradeName": { "type": "string" }, "attemptOrder": { "type": "integer" }, "rankScore": { "type": "number" },
-          "distanceKm": { "type": "number" }, "quotedTotalDh": { "type": "number" }, "estimatedEtaMinutes": { "type": "number" },
-          "status": { "type": "string" }, "offeredAt": { "type": "string", "format": "date-time" },
-          "expiresAt": { "type": "string", "format": "date-time" }, "respondedAt": { "type": ["string", "null"], "format": "date-time" },
-          "declineReason": { "type": ["string", "null"] }
+          "id": {
+            "type": "string"
+          },
+          "orderId": {
+            "type": "string"
+          },
+          "partnerId": {
+            "type": "string"
+          },
+          "partnerTradeName": {
+            "type": "string"
+          },
+          "attemptOrder": {
+            "type": "integer"
+          },
+          "rankScore": {
+            "type": "number"
+          },
+          "distanceKm": {
+            "type": "number"
+          },
+          "quotedTotalDh": {
+            "type": "number"
+          },
+          "estimatedEtaMinutes": {
+            "type": "number"
+          },
+          "status": {
+            "type": "string"
+          },
+          "offeredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "respondedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "declineReason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
         },
         "additionalProperties": true
       },
       "CommissionLedgerEntryDto": {
         "type": "object",
         "properties": {
-          "ledgerId": { "type": "string" }, "orderId": { "type": "string" }, "partnerId": { "type": "string" },
-          "orderTotalDh": { "type": "number" }, "commissionRatePct": { "type": "number" },
-          "commissionAmountDh": { "type": "number" }, "partnerPayoutDh": { "type": "number" },
-          "currency": { "type": "string", "enum": ["MAD"] }, "snapshotHash": { "type": "string" },
-          "lockedAt": { "type": "string", "format": "date-time" }, "dataOrigin": { "type": "string" },
-          "orderRef": { "type": "string" }, "partnerTradeName": { "type": "string" }, "settlementStatus": { "type": "string" },
-          "settledAt": { "type": ["string", "null"], "format": "date-time" }, "settledBy": { "type": ["string", "null"] },
-          "disputeNote": { "type": ["string", "null"] }, "createdAt": { "type": "string", "format": "date-time" }
+          "ledgerId": {
+            "type": "string"
+          },
+          "orderId": {
+            "type": "string"
+          },
+          "partnerId": {
+            "type": "string"
+          },
+          "orderTotalDh": {
+            "type": "number"
+          },
+          "commissionRatePct": {
+            "type": "number"
+          },
+          "commissionAmountDh": {
+            "type": "number"
+          },
+          "partnerPayoutDh": {
+            "type": "number"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "MAD"
+            ]
+          },
+          "snapshotHash": {
+            "type": "string"
+          },
+          "lockedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "dataOrigin": {
+            "type": "string"
+          },
+          "orderRef": {
+            "type": "string"
+          },
+          "partnerTradeName": {
+            "type": "string"
+          },
+          "settlementStatus": {
+            "type": "string"
+          },
+          "settledAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "settledBy": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "disputeNote": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
         },
         "additionalProperties": true
       },
       "PartnerReviewDto": {
         "type": "object",
         "properties": {
-          "id": { "type": "string" }, "orderId": { "type": "string" }, "partnerId": { "type": "string" },
-          "customerName": { "type": "string" }, "rating": { "type": "integer", "minimum": 1, "maximum": 5 },
-          "comment": { "type": "string", "maxLength": 400 }, "createdAt": { "type": "string", "format": "date-time" }
+          "id": {
+            "type": "string"
+          },
+          "orderId": {
+            "type": "string"
+          },
+          "partnerId": {
+            "type": "string"
+          },
+          "customerName": {
+            "type": "string"
+          },
+          "rating": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "comment": {
+            "type": "string",
+            "maxLength": 400
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
         },
         "additionalProperties": true
       },
       "ServerAuditDto": {
         "type": "object",
         "properties": {
-          "id": { "type": "string" }, "timestamp": { "type": "string", "format": "date-time" },
-          "actor": { "type": "string" }, "role": { "type": "string" }, "category": { "type": "string" },
-          "action": { "type": "string" }, "target": { "type": "string" }, "details": { "type": "string" },
-          "severity": { "type": "string", "enum": ["info", "success", "warning", "danger"] }
+          "id": {
+            "type": "string"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "actor": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
+          },
+          "details": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "info",
+              "success",
+              "warning",
+              "danger"
+            ]
+          }
         },
         "additionalProperties": true
       },
       "FileUploadRequest": {
         "type": "object",
-        "required": ["fileName", "mimeType", "contentBase64"],
+        "required": [
+          "fileName",
+          "mimeType",
+          "contentBase64"
+        ],
         "properties": {
-          "fileName": { "type": "string" },
-          "mimeType": { "type": "string", "enum": ["image/jpeg", "image/png", "application/pdf"] },
-          "contentBase64": { "type": "string", "contentEncoding": "base64" }
+          "fileName": {
+            "type": "string"
+          },
+          "mimeType": {
+            "type": "string",
+            "enum": [
+              "image/jpeg",
+              "image/png",
+              "application/pdf"
+            ]
+          },
+          "contentBase64": {
+            "type": "string",
+            "contentEncoding": "base64"
+          }
         },
         "additionalProperties": false
       },
       "QuoteRequest": {
         "type": "object",
         "properties": {
-          "plate": { "type": "object", "properties": { "format": { "type": "string" }, "specialKind": { "type": "string" }, "quantityMode": { "type": "string" }, "extraPairs": { "type": "integer" } }, "additionalProperties": true },
-          "accessoryIds": { "type": "array", "items": { "type": "string" } },
-          "city": { "type": "string" },
-          "isB2b": { "type": "boolean" },
-          "promoCode": { "type": "string" },
-          "installationRequested": { "type": "boolean" }
+          "plate": {
+            "type": "object",
+            "properties": {
+              "format": {
+                "type": "string"
+              },
+              "specialKind": {
+                "type": "string"
+              },
+              "quantityMode": {
+                "type": "string"
+              },
+              "extraPairs": {
+                "type": "integer"
+              }
+            },
+            "additionalProperties": true
+          },
+          "accessoryIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "city": {
+            "type": "string"
+          },
+          "isB2b": {
+            "type": "boolean"
+          },
+          "promoCode": {
+            "type": "string"
+          },
+          "installationRequested": {
+            "type": "boolean"
+          }
         },
         "additionalProperties": true
       },
       "CreateOrderRequest": {
         "type": "object",
-        "required": ["customer"],
+        "required": [
+          "customer"
+        ],
         "properties": {
-          "customer": { "type": "object", "required": ["fullName", "phone", "city"], "properties": { "fullName": { "type": "string" }, "phone": { "type": "string" }, "city": { "type": "string" }, "address": { "type": "string" } }, "additionalProperties": true },
-          "plate": { "$ref": "#/components/schemas/JsonObject" },
-          "accessoryIds": { "type": "array", "items": { "type": "string" } },
-          "paymentMethod": { "type": "string", "enum": ["cod", "transfer"] },
-          "isB2b": { "type": "boolean" },
-          "promoCode": { "type": "string" },
-          "installationRequested": { "type": "boolean" },
-          "kycFileName": { "type": "string" },
-          "kycMimeType": { "type": "string" },
-          "kycFileBase64": { "type": "string", "contentEncoding": "base64" }
+          "customer": {
+            "type": "object",
+            "required": [
+              "fullName",
+              "phone",
+              "city"
+            ],
+            "properties": {
+              "fullName": {
+                "type": "string"
+              },
+              "phone": {
+                "type": "string"
+              },
+              "city": {
+                "type": "string"
+              },
+              "address": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          },
+          "plate": {
+            "$ref": "#/components/schemas/JsonObject"
+          },
+          "accessoryIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "paymentMethod": {
+            "type": "string",
+            "enum": [
+              "cod",
+              "transfer"
+            ]
+          },
+          "isB2b": {
+            "type": "boolean"
+          },
+          "promoCode": {
+            "type": "string"
+          },
+          "installationRequested": {
+            "type": "boolean"
+          },
+          "kycFileName": {
+            "type": "string"
+          },
+          "kycMimeType": {
+            "type": "string"
+          },
+          "kycFileBase64": {
+            "type": "string",
+            "contentEncoding": "base64"
+          }
         },
         "additionalProperties": true
       },
-      "AdminSetupRequest": { "type": "object", "required": ["password"], "properties": { "email": { "type": "string", "format": "email" }, "password": { "type": "string", "minLength": 8 } }, "additionalProperties": false },
-      "CredentialsRequest": { "type": "object", "required": ["email", "password"], "properties": { "email": { "type": "string", "format": "email" }, "password": { "type": "string" } }, "additionalProperties": true },
-      "CustomerRegistrationRequest": { "type": "object", "required": ["email", "password", "displayName"], "properties": { "email": { "type": "string", "format": "email" }, "password": { "type": "string", "minLength": 8 }, "displayName": { "type": "string" } }, "additionalProperties": false },
+      "AdminSetupRequest": {
+        "type": "object",
+        "required": [
+          "password"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 8
+          }
+        },
+        "additionalProperties": false
+      },
+      "CredentialsRequest": {
+        "type": "object",
+        "required": [
+          "email",
+          "password"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "password": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      },
+      "CustomerRegistrationRequest": {
+        "type": "object",
+        "required": [
+          "email",
+          "password",
+          "displayName"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 8
+          },
+          "displayName": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
       "PartnerRegistrationRequest": {
         "type": "object",
-        "required": ["tradeName", "legalName", "city", "address", "location", "phone", "email", "password"],
+        "required": [
+          "tradeName",
+          "legalName",
+          "city",
+          "address",
+          "location",
+          "phone",
+          "email",
+          "password"
+        ],
         "properties": {
-          "tradeName": { "type": "string" }, "legalName": { "type": "string" }, "registrationRef": { "type": "string" },
-          "googlePlaceId": { "type": "string" }, "city": { "type": "string" }, "address": { "type": "string" },
-          "location": { "type": "object", "required": ["lat", "lng"], "properties": { "lat": { "type": "number" }, "lng": { "type": "number" } } },
-          "coverageRadiusKm": { "type": "number" }, "phone": { "type": "string" }, "whatsapp": { "type": "string" },
-          "email": { "type": "string", "format": "email" }, "password": { "type": "string", "minLength": 8 },
-          "services": { "type": "object", "additionalProperties": { "type": "boolean" } },
-          "formatRates": { "type": "array", "items": { "$ref": "#/components/schemas/JsonObject" } },
-          "deliveryFeeDh": { "type": "number" }, "installationFeeDh": { "type": "number" }, "dailyCapacity": { "type": "integer" },
-          "hours": { "$ref": "#/components/schemas/JsonObject" }, "portfolioNotes": { "type": "array", "items": { "type": "string" } },
-          "verificationDoc": { "$ref": "#/components/schemas/PartnerVerificationDocument" }
+          "tradeName": {
+            "type": "string"
+          },
+          "legalName": {
+            "type": "string"
+          },
+          "registrationRef": {
+            "type": "string"
+          },
+          "googlePlaceId": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "location": {
+            "type": "object",
+            "required": [
+              "lat",
+              "lng"
+            ],
+            "properties": {
+              "lat": {
+                "type": "number"
+              },
+              "lng": {
+                "type": "number"
+              }
+            }
+          },
+          "coverageRadiusKm": {
+            "type": "number"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "whatsapp": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 8
+          },
+          "services": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "boolean"
+            }
+          },
+          "formatRates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JsonObject"
+            }
+          },
+          "deliveryFeeDh": {
+            "type": "number"
+          },
+          "installationFeeDh": {
+            "type": "number"
+          },
+          "dailyCapacity": {
+            "type": "integer"
+          },
+          "hours": {
+            "$ref": "#/components/schemas/JsonObject"
+          },
+          "portfolioNotes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "verificationDoc": {
+            "$ref": "#/components/schemas/PartnerVerificationDocument"
+          }
         },
         "additionalProperties": true
       },
       "PartnerVerificationDocument": {
         "type": "object",
         "properties": {
-          "label": { "type": "string" },
-          "fileName": { "type": "string" },
-          "mimeType": { "type": "string" },
-          "base64": { "type": "string", "contentEncoding": "base64" }
+          "label": {
+            "type": "string"
+          },
+          "fileName": {
+            "type": "string"
+          },
+          "mimeType": {
+            "type": "string"
+          },
+          "base64": {
+            "type": "string",
+            "contentEncoding": "base64"
+          }
         },
         "additionalProperties": false
       },
       "NetworkOrderRequest": {
         "type": "object",
-        "required": ["customerName", "customerPhone", "city"],
+        "required": [
+          "customerName",
+          "customerPhone",
+          "city"
+        ],
         "properties": {
-          "idempotencyKey": { "type": "string" }, "routingMode": { "type": "string", "enum": ["nearest_partner", "smart_match", "direct_blakty"] },
-          "selectedPartnerId": { "type": ["string", "null"] }, "customerName": { "type": "string" }, "customerPhone": { "type": "string" },
-          "city": { "type": "string" }, "address": { "type": "string" },
-          "customerLocation": { "oneOf": [{ "$ref": "#/components/schemas/GeoPoint" }, { "type": "null" }] },
-          "plate": { "$ref": "#/components/schemas/JsonObject" }, "fulfillmentService": { "type": "string", "enum": ["pickup", "delivery", "installation"] },
-          "kycRequired": { "type": "boolean" }, "kycDocument": { "$ref": "#/components/schemas/PartnerVerificationDocument" }
+          "idempotencyKey": {
+            "type": "string"
+          },
+          "routingMode": {
+            "type": "string",
+            "enum": [
+              "nearest_partner",
+              "smart_match",
+              "direct_blakty"
+            ]
+          },
+          "selectedPartnerId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "customerName": {
+            "type": "string"
+          },
+          "customerPhone": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "customerLocation": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/GeoPoint"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "plate": {
+            "$ref": "#/components/schemas/JsonObject"
+          },
+          "fulfillmentService": {
+            "type": "string",
+            "enum": [
+              "pickup",
+              "delivery",
+              "installation"
+            ]
+          },
+          "kycRequired": {
+            "type": "boolean"
+          },
+          "kycDocument": {
+            "$ref": "#/components/schemas/PartnerVerificationDocument"
+          }
         },
         "additionalProperties": true
       },
-      "GeoPoint": { "type": "object", "required": ["lat", "lng"], "properties": { "lat": { "type": "number" }, "lng": { "type": "number" } }, "additionalProperties": false },
-      "CreateDossierRequest": {
+      "GeoPoint": {
         "type": "object",
-        "required": ["recto"],
-        "properties": { "recto": { "$ref": "#/components/schemas/FileUploadRequest" }, "verso": { "oneOf": [{ "$ref": "#/components/schemas/FileUploadRequest" }, { "type": "null" }] }, "useDemoSpecimen": { "type": "boolean" } },
+        "required": [
+          "lat",
+          "lng"
+        ],
+        "properties": {
+          "lat": {
+            "type": "number"
+          },
+          "lng": {
+            "type": "number"
+          }
+        },
         "additionalProperties": false
       },
-      "ReplaceDossierFileRequest": { "type": "object", "required": ["side", "file"], "properties": { "side": { "type": "string", "enum": ["recto", "verso"] }, "file": { "$ref": "#/components/schemas/FileUploadRequest" } }, "additionalProperties": false },
+      "CreateDossierRequest": {
+        "type": "object",
+        "required": [
+          "recto"
+        ],
+        "properties": {
+          "recto": {
+            "$ref": "#/components/schemas/FileUploadRequest"
+          },
+          "verso": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/FileUploadRequest"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "useDemoSpecimen": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ReplaceDossierFileRequest": {
+        "type": "object",
+        "required": [
+          "side",
+          "file"
+        ],
+        "properties": {
+          "side": {
+            "type": "string",
+            "enum": [
+              "recto",
+              "verso"
+            ]
+          },
+          "file": {
+            "$ref": "#/components/schemas/FileUploadRequest"
+          }
+        },
+        "additionalProperties": false
+      },
       "ReviewDossierRequest": {
         "type": "object",
         "properties": {
-          "reviewedFields": { "$ref": "#/components/schemas/JsonObject" }, "selectedRegionId": { "type": "string" },
-          "selectedPrefectureCode": { "oneOf": [{ "type": "integer" }, { "type": "null" }] },
-          "enforceRegionCheck": { "type": "boolean" }, "overrideReason": { "oneOf": [{ "type": "string" }, { "type": "null" }] },
-          "requester": { "$ref": "#/components/schemas/JsonObject" }, "recipient": { "oneOf": [{ "$ref": "#/components/schemas/JsonObject" }, { "type": "null" }] },
-          "orderId": { "oneOf": [{ "type": "string" }, { "type": "null" }] }
+          "reviewedFields": {
+            "$ref": "#/components/schemas/JsonObject"
+          },
+          "selectedRegionId": {
+            "type": "string"
+          },
+          "selectedPrefectureCode": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "enforceRegionCheck": {
+            "type": "boolean"
+          },
+          "overrideReason": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "requester": {
+            "$ref": "#/components/schemas/JsonObject"
+          },
+          "recipient": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/JsonObject"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "orderId": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
         },
         "additionalProperties": true
       }

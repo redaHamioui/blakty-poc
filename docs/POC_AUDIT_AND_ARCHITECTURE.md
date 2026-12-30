@@ -220,3 +220,17 @@ sequenceDiagram
 8. **Missing baseline protections:** No React `ErrorBoundary` (`src/main.tsx`), no rate limiting, no CSRF strategy if migrated to cookies, no malware scanning, no structured logger (only `console.log`/`console.error`), no `express.json` route-scoped limit (global `15mb` JSON parser on every endpoint enables DoS memory pressure).
 9. **Asset duplication & bundle bloat:** `dist/` is **12 MB**; `dist/assets/index-*.js` is **1.1 MB** (no code splitting); `vite.config.ts` copies all 9.8 MB of `src/assets/images/` raw into `dist/src/assets`, duplicating the 691 KB hero image already emitted into `dist/assets/`.
 10. **Lockfile mismatch & missing linter:** `bun.lock` exists without `package-lock.json`; `npm run lint` runs only `tsc --noEmit` (no ESLint).
+
+---
+
+## See also
+
+- Historical baseline reports (archived in Phase 2): [`docs/archive/`](./archive/)
+- Legacy deleted logs index: [`docs/ARCHIVE.md`](./ARCHIVE.md)
+
+## Phase 3 Changes
+
+- **Unified pricing & workflow engines:** `packages/contracts/pricingEngine.ts` and `packages/contracts/orderWorkflow.ts` are the single canonical sources of truth (`src/data/pricingConfig.ts` and `src/lib/documentWorkflow.ts` reduced to compatibility shims).
+- **Modular server architecture:** `server/createApp.ts` reduced to a thin composer (<80 LOC) delegating to `server/routes/`, `server/services/`, `server/middleware/`, `server/partnerNetwork/`, `server/carteGrise/`, and `server/errors.ts` (`AppError` + `appErrorHandler`).
+- **Persistence abstraction:** Added `server/persistence/` (`types.ts`, `jsonFileAdapter.ts`, `index.ts`) wrapping JSON store and async vault I/O behind repository interfaces.
+- **Storefront API client & dual-write:** Added `src/lib/api/client.ts` and `src/lib/api/orders.ts`; checkout dual-writes to `POST /api/orders` with `localStorage` fallback, and tracking queries `GET /api/orders/:id` first.

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { useModalA11y } from './hooks/useModalA11y';
 import {
   MapPin,
@@ -22,21 +22,34 @@ import heroWebp1024 from './assets/images/hero-worldwide-plates-1024.webp';
 import heroJpg1024 from './assets/images/hero-worldwide-plates-1024.jpg';
 import { BlaktyFooter } from './components/BlaktyFooter';
 import { InfoLegalModal, type InfoModalKey } from './components/InfoLegalModal';
-import { EshopSection } from './components/EshopSection';
 import { CartDrawer } from './components/CartDrawer';
-import { TrackingPortalSection } from './components/TrackingPortalSection';
 import { ActiveModal, HeaderModals } from './components/HeaderModals';
 import { BrandToast } from './components/BrandToast';
-import { AdminAuthGate } from './components/admin/AdminAuthGate';
-import { AdminSettingsPage } from './components/admin/AdminSettingsPage';
-import { PartnerOnboardingForm } from './components/network/PartnerOnboardingForm';
-import { PartnerPortalPage } from './components/network/PartnerPortalPage';
-import { FindEngraverPage } from './components/network/FindEngraverPage';
+import { createOrder, mapOrderRecordToCreatePayload } from './lib/api/orders';
 import type { AuthUser } from './lib/adminApiClient';
 import type { NetworkAuthUser } from './lib/partnerApiClient';
 import type { WorkshopClaimPrefill } from './types/workshopListing';
-import { CarteGriseWizard } from './components/carteGrise/CarteGriseWizard';
-import { MoroccoReferenceExplorer } from './components/MoroccoReferenceExplorer';
+
+const AdminAuthGate = lazy(() => import('./components/admin/AdminAuthGate').then((m) => ({ default: m.AdminAuthGate })));
+const AdminSettingsPage = lazy(() => import('./components/admin/AdminSettingsPage').then((m) => ({ default: m.AdminSettingsPage })));
+const PartnerOnboardingForm = lazy(() => import('./components/network/PartnerOnboardingForm').then((m) => ({ default: m.PartnerOnboardingForm })));
+const PartnerPortalPage = lazy(() => import('./components/network/PartnerPortalPage').then((m) => ({ default: m.PartnerPortalPage })));
+const FindEngraverPage = lazy(() => import('./components/network/FindEngraverPage').then((m) => ({ default: m.FindEngraverPage })));
+const CarteGriseWizard = lazy(() => import('./components/carteGrise/CarteGriseWizard').then((m) => ({ default: m.CarteGriseWizard })));
+const MoroccoReferenceExplorer = lazy(() => import('./components/MoroccoReferenceExplorer').then((m) => ({ default: m.MoroccoReferenceExplorer })));
+const EshopSection = lazy(() => import('./components/EshopSection').then((m) => ({ default: m.EshopSection })));
+const TrackingPortalSection = lazy(() => import('./components/TrackingPortalSection').then((m) => ({ default: m.TrackingPortalSection })));
+
+function RouteFallback() {
+  return (
+    <div className="min-h-[40vh] flex items-center justify-center p-8 text-stone text-sm">
+      <div className="inline-flex items-center gap-3 rounded-xl border border-sand-border bg-white px-4 py-3 shadow-xs">
+        <span className="h-3 w-3 rounded-full bg-burgundy animate-pulse" />
+        <span>Chargement de l’espace BLAKTY…</span>
+      </div>
+    </div>
+  );
+}
 import {
   ADMIN_INITIAL_ORDERS_EXTRA,
   INITIAL_AUDIT_LOGS,
@@ -113,7 +126,7 @@ export default function App() {
   );
   const [extraAccessoryIds, setExtraAccessoryIds] = useState<string[]>([]);
 
-  const [pricingConfig, setPricingConfig] = useState<CommercialPricingConfig>(() => {
+  const [pricingConfig, _setPricingConfig] = useState<CommercialPricingConfig>(() => {
     try {
       const saved = window.localStorage.getItem(STORAGE_KEY_PRICING);
       if (saved) {
@@ -257,13 +270,6 @@ export default function App() {
     }, 2600);
   }
 
-  function handleCopy(text: string, label: string) {
-    navigator.clipboard
-      .writeText(text)
-      .then(() => showToast(label))
-      .catch(() => showToast('Copie impossible sur ce navigateur'));
-  }
-
   function handleDownload(content: string, filename: string, mime = 'text/plain;charset=utf-8') {
     const blob = new Blob([content], { type: mime });
     const url = URL.createObjectURL(blob);
@@ -341,6 +347,10 @@ export default function App() {
     setOrders((prev) => [order, ...prev]);
     setTransactions((prev) => [transaction, ...prev]);
     setCartItems([]);
+    // Additive dual-write to /api/orders; localStorage remains fallback if API fails
+    void createOrder(mapOrderRecordToCreatePayload(order)).catch((err) => {
+      console.error('Dual-write POST /api/orders failed (localStorage fallback kept):', err);
+    });
     addAuditLog({
       actor: 'Parcours Client',
       action: 'Nouvelle commande',
@@ -406,7 +416,7 @@ export default function App() {
 
   if (viewMode === 'discover') {
     return (
-      <>
+      <Suspense fallback={<RouteFallback />}>
         {quotaBanner}
         <FindEngraverPage
           plateConfig={plateConfig}
@@ -432,13 +442,13 @@ export default function App() {
           onNotify={showToast}
         />
         <BrandToast message={toast} />
-      </>
+      </Suspense>
     );
   }
 
   if (viewMode === 'partner') {
     return (
-      <>
+      <Suspense fallback={<RouteFallback />}>
         <PartnerPortalPage
           onBackToStore={backToStorefront}
           onOpenOnboarding={() => openPartnerOnboarding(null)}
@@ -448,13 +458,13 @@ export default function App() {
           initialUser={partnerUser}
         />
         <BrandToast message={toast} />
-      </>
+      </Suspense>
     );
   }
 
   if (viewMode === 'onboarding') {
     return (
-      <>
+      <Suspense fallback={<RouteFallback />}>
         <PartnerOnboardingForm
           onBack={backToStorefront}
           initialPrefill={onboardingPrefill}
@@ -467,7 +477,7 @@ export default function App() {
           lang={lang}
         />
         <BrandToast message={toast} />
-      </>
+      </Suspense>
     );
   }
 
@@ -481,7 +491,7 @@ export default function App() {
     };
     if (!adminToken || !adminUser) {
       return (
-        <>
+        <Suspense fallback={<RouteFallback />}>
           <AdminAuthGate
             onAuthenticated={(token, user) => {
               setAdminToken(token);
@@ -490,11 +500,11 @@ export default function App() {
             onBackToStore={backToStore}
           />
           <BrandToast message={toast} />
-        </>
+        </Suspense>
       );
     }
     return (
-      <>
+      <Suspense fallback={<RouteFallback />}>
         <AdminSettingsPage
           token={adminToken}
           user={adminUser}
@@ -507,7 +517,7 @@ export default function App() {
           onNotify={showToast}
         />
         <BrandToast message={toast} />
-      </>
+      </Suspense>
     );
   }
 
@@ -830,7 +840,9 @@ export default function App() {
 
               <div className="lg:col-span-7 flex flex-col justify-start min-w-0 pt-0 mt-0">
                 <div className="w-full">
-                  <MoroccoReferenceExplorer lang={lang} />
+                  <Suspense fallback={<RouteFallback />}>
+                    <MoroccoReferenceExplorer lang={lang} />
+                  </Suspense>
                 </div>
               </div>
             </div>
@@ -838,7 +850,8 @@ export default function App() {
         </section>
 
         {/* Pipeline unique obligatoire en 6 étapes : Carte grise -> Revue -> Carte Maroc -> Titulaire/Demandeur -> Plaque -> Commande/Routage */}
-        <CarteGriseWizard
+        <Suspense fallback={<RouteFallback />}>
+          <CarteGriseWizard
           basePlateConfig={plateConfig}
           onPlateConfigDerived={setPlateConfig}
           selectedRegionId={selectedRegionId}
@@ -855,6 +868,7 @@ export default function App() {
           onNotify={showToast}
           lang={lang}
         />
+        </Suspense>
 
         {/* Accès réseau local & espace graveurs (sans contourner l'étape carte grise pour commander) */}
         <section
@@ -907,20 +921,22 @@ export default function App() {
         </section>
 
         {/* Catalogue Accessoires */}
-        <EshopSection
-          pricingConfig={pricingConfig}
-          onAddToCart={handleAddToCart}
-          onJumpToPlateConfigurator={scrollToCarteGrisePipeline}
-          lang={lang}
-        />
+        <Suspense fallback={<RouteFallback />}>
+          <EshopSection
+            pricingConfig={pricingConfig}
+            onAddToCart={handleAddToCart}
+            onJumpToPlateConfigurator={scrollToCarteGrisePipeline}
+            lang={lang}
+          />
 
-        {/* Suivi de commande & Espace Pro */}
-        <TrackingPortalSection
-          orders={orders}
-          onOpenB2bModal={() => setActiveModal('b2b')}
-          onNotify={showToast}
-          onDownload={handleDownload}
-        />
+          {/* Suivi de commande & Espace Pro */}
+          <TrackingPortalSection
+            orders={orders}
+            onOpenB2bModal={() => setActiveModal('b2b')}
+            onNotify={showToast}
+            onDownload={handleDownload}
+          />
+        </Suspense>
       </main>
 
       <BlaktyFooter

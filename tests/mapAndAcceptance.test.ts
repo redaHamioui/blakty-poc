@@ -88,7 +88,7 @@ test('single authoritative MoroccoInteractiveMap mounted via Carte-Grise-First S
 });
 
 test('all 12 Moroccan regions have non-empty code summaries, valid ISO codes, and SVG callout layouts', () => {
-  const mapSrc = readProjectFile('src/components/MoroccoInteractiveMap.tsx');
+  const mapSrc = readProjectFile('src/components/map/mapData.ts');
   assert.equal(MOROCCO_REGIONS_HIERARCHY.length, 12);
 
   for (const region of MOROCCO_REGIONS_HIERARCHY) {
@@ -108,10 +108,11 @@ test('all 12 Moroccan regions have non-empty code summaries, valid ISO codes, an
 });
 
 test('SVG map renders visible callout text labels with registration codes for every region', () => {
-  const mapSrc = readProjectFile('src/components/MoroccoInteractiveMap.tsx');
-  assert.ok(mapSrc.includes('data-region-callout={region.id}'));
-  assert.ok(mapSrc.includes('`Codes : ${summary.label}`'));
-  assert.ok(mapSrc.includes('<PlateSvgRenderer config={previewPlate} compact />'));
+  const canvasSrc = readProjectFile('src/components/map/MapCanvas.tsx');
+  const panelSrc = readProjectFile('src/components/map/RegionPanel.tsx');
+  assert.ok(canvasSrc.includes('data-region-callout={region.id}'));
+  assert.ok(canvasSrc.includes('`Codes : ${summary.label}`'));
+  assert.ok(panelSrc.includes('<PlateSvgRenderer config={previewPlate} compact />'));
 });
 
 test('cross-region switching cleanly detects stale prefecture codes', () => {
@@ -132,7 +133,7 @@ test('cross-region switching cleanly detects stale prefecture codes', () => {
 });
 
 test('no overlapping bounding boxes in REGION_CALLOUT_LAYOUT', () => {
-  const mapSrc = readProjectFile('src/components/MoroccoInteractiveMap.tsx');
+  const mapSrc = readProjectFile('src/components/map/mapData.ts');
   const match = mapSrc.match(/REGION_CALLOUT_LAYOUT[^=]*=\s*\{([\s\S]*?)\n\};/);
   assert.ok(match, 'REGION_CALLOUT_LAYOUT block must be found');
 

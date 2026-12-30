@@ -8,8 +8,9 @@ types. Keep this layer free of customer data, KYC samples, credentials, and
 provider-specific secrets. `npm run check:openapi` validates references and
 keeps documented HTTP methods/paths in sync with `server/**`.
 
-The current API still imports a fixed set of pure domain/type modules from
-`src/`. Those legacy imports are recorded in
-`scripts/check-architecture-boundaries.mjs`; they are not permission to add
-new API-to-frontend dependencies. Issue #10 remains open until the legacy
-dependencies are moved behind an explicit shared domain/contracts boundary.
+Shared domain types, pure workflow/pricing engines, and fail-closed compliance
+rules (`compliance.ts`, `types/*`, `orderWorkflow.ts`, `carteGriseWorkflow.ts`,
+`partnerNetworkEngine.ts`, `placesService.ts`, `pricingEngine.ts`) now live
+directly in this package. The legacy `server/** -> src/**` allowlist in
+`scripts/check-architecture-boundaries.mjs` is empty (closed in `#10`, commit
+`47918cd`).

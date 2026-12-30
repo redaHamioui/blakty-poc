@@ -1,0 +1,20 @@
+# CODEOWNERS — reviewed on every PR that touches these paths.
+# Syntax: <pattern> <owner> [<owner> ...]
+# Docs: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+
+# Default: all changes require a review from the core team.
+*                                   @redaHamioui
+
+# Shared domain contracts — higher review bar; changes affect both frontend and server.
+packages/contracts/                 @redaHamioui
+
+# Server-side API and security primitives.
+server/                             @redaHamioui
+server.ts                           @redaHamioui
+
+# CI / scripts — changes here affect all contributors.
+.github/                            @redaHamioui
+scripts/                            @redaHamioui
+
+# Regulatory and legal documents — must not be edited without counsel sign-off.
+docs/regulatory/                    @redaHamioui

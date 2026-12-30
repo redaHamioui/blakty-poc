@@ -24,7 +24,7 @@ import type {
 /**
  * Regulatory override feature flag.
  * Remains strictly FALSE until formal legal confirmation on region/prefecture code
- * override eligibility is obtained (see OPEN_REGULATORY_QUESTIONS.md).
+ * override eligibility is obtained (see docs/regulatory/OPEN_REGULATORY_QUESTIONS.md).
  */
 export const ALLOW_REGULATORY_OVERRIDE = false;
 
@@ -418,7 +418,7 @@ export function evaluateRegionConsistency(params: {
       '⚠️ الجهة المختارة لا تتطابق مع المعلومات المستخرجة من البطاقة الرمادية. يُرجى التحقق من اختياركم قبل المتابعة.',
     legalBasisNoteFr: overrideAllowed
       ? 'Dérogation encadrée activée (motif obligatoire journalisé dans le dossier d’audit).'
-      : 'Dérogation désactivée (ALLOW_REGULATORY_OVERRIDE = false) en attente de confirmation juridique — voir OPEN_REGULATORY_QUESTIONS.md.',
+      : 'Dérogation désactivée (ALLOW_REGULATORY_OVERRIDE = false) en attente de confirmation juridique — voir docs/regulatory/OPEN_REGULATORY_QUESTIONS.md.',
     checkedAt,
   };
 }

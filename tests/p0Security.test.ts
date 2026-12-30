@@ -13,7 +13,7 @@ import {
   isValidWebhookUrl,
   resolveRetentionKycDays,
 } from '../server/security.ts';
-import { mountWorkshopDiscoveryRoutes } from '../server/workshopDiscoveryRoutes.ts';
+import { mountWorkshopDiscoveryRoutes } from '../server/workshopDiscovery/router.ts';
 
 async function start(app: express.Express) {
   const server = http.createServer(app);

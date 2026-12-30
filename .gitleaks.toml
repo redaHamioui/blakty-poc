@@ -1,0 +1,30 @@
+title = "BLAKTY POC Gitleaks Config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Allow synthetic test fixtures, OpenAPI examples, and documentation"
+paths = [
+  '''^tests/''',
+  '''^docs/''',
+  '''^\.env\.example$''',
+  '''^packages/contracts/openapi\.json$''',
+  '''^AUDIT_REPORT\.md$''',
+]
+
+# server/carteGrise/service.ts — buildSeedDossiers() uses a TypeScript field named
+# `storageKey` to hold demo PNG filenames (e.g. "cg-pilot-001-recto.png").
+# The word "key" in the field name triggers gitleaks generic-api-key against the
+# filename value. These are not secrets: they are hard-coded pilot fixture paths
+# that never reach a real object store. Allowlist is scoped to:
+#   - the commit that introduced the field (812a199)
+#   - a regex matching only the demo filename pattern (cg-pilot-NNN-{side}[-vN].png)
+# If a real storageKey with a key-shaped value (hex/base64/UUID) appears in this
+# file, the scanner will still catch it.
+[[rules]]
+  id = "generic-api-key"
+  [rules.allowlist]
+    description = "buildSeedDossiers() demo storageKey PNG filenames — not secrets"
+    commits = ["812a199c5ddfc31c957658dbe94f528c2bec4cde"]
+    regexes = ['''^cg-pilot-\d{3}-(?:recto|verso)(?:-v\d)?\.png$''']

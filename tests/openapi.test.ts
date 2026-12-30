@@ -3,7 +3,7 @@ import http from 'node:http';
 import test from 'node:test';
 import express from 'express';
 import { createBlaktyApp } from '../server/createApp.ts';
-import { mountOpenApiDocs } from '../server/openapiDocs.ts';
+import { mountOpenApiDocs } from '../server/routes/openapiDocs.ts';
 
 async function start(app: express.Express) {
   const server = http.createServer(app);
