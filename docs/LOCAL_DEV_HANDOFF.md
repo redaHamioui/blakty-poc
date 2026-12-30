@@ -2,26 +2,38 @@
 
 ## État vérifié
 
-- Branche `dev`; base technique auditée : `1cdb4dd6da7fa6472ed5d653cc975bd50b08be79` (`#11` OpenAPI 3.1 et Swagger local).
-- Commits clés : `cb22959` (run CI vert avec tests/build), `bea9ca5` (checkout CI approuvé; son run est `action_required`), `f8f2212` (frontières #10), `1cdb4dd` (OpenAPI #11).
-- Au dernier contrôle local de cette base : `npm run lint`, `npm test` (**78 tests**) et `npm run build` passent.
-- Run CI HEAD `52608199347` : `action_required`, aucun job exécuté; validation/reprise manuelle requise dans l’UI GitHub. Le workflow n’a pas été modifié dans la passe de documentation.
+- Branche `dev`; Phases 1–4 complètes (voir [`docs/phases/`](./phases/) pour les journaux détaillés).
+- Au dernier contrôle local : `npm run lint`, `npm test` (**92 tests**) et `npm run build` passent; tous les chunks JS sont < 500 kB.
+- Tags git de référence : `pre-refactor`, `pre-phase-1`, `pre-phase-2`, `pre-phase-3`, `pre-phase-4`.
 - Aucune donnée réelle PII/KYC ni aucun accès NARSA autorisé ne doit être utilisé.
 
 ## Reprise locale
 
-Voir [`CONTRIBUTING.md`](../CONTRIBUTING.md) pour les prérequis (`Node >= 20`, `Bun >= 1.1`), l’installation, les commandes de lint/test/coverage et les conventions de commit.
+Voir [`CONTRIBUTING.md`](../CONTRIBUTING.md) pour les prérequis (`Node >= 20`, `Bun >= 1.1`), l'installation, les commandes de lint/test/coverage et les conventions de commit.
 
-Renseigner uniquement des valeurs locales non réelles dans `.env`; ne jamais le committer. Ouvrir l’application sur `http://localhost:3000/` et Swagger UI sur `http://localhost:3000/api-docs` (OpenAPI JSON : `http://localhost:3000/api-docs/openapi.json`). Swagger est désactivé si `NODE_ENV=production`.
+Renseigner uniquement des valeurs locales non réelles dans `.env`; ne jamais le committer. Ouvrir l'application sur `http://localhost:3000/` et Swagger UI sur `http://localhost:3000/api-docs` (OpenAPI JSON : `http://localhost:3000/api-docs/openapi.json`). Swagger est désactivé si `NODE_ENV=production`.
 
-## Ordre exact des prochaines étapes
+## Architecture actuelle (post-Phase-4)
 
-1. Valider ou relancer le run CI `action_required` `52608199347` dans GitHub UI; vérifier un run vert sur le HEAD courant.
-2. Traiter l’issue #12 : règles métier fail-closed pour états `verified`, `TODO_VERIFY` et bloqués; aucune vraie PII/KYC et aucun accès NARSA.
-3. Fermer #10 : résorber l’allowlist historique `server/** -> src/**` en migrant les contrats/helpers partagés vers `packages/contracts` ou une zone partagée appropriée.
-4. Fermer #11 : aligner les DTO OpenAPI avec les types clients, ou générer les types, puis bloquer les divergences par validation/test.
-5. Compléter #6 : lint réel, TypeScript `strict` progressif/ciblé, scan secrets de type Gitleaks en local/CI et CI verte sur le HEAD.
-6. Enchaîner les issues métier/data/auth dans cet ordre : #9/#5, #2 (persistance), #1 (auth/sessions/CORS), #4 (KYC après validations CNDP), puis #3 (frontend branché sur le contrat).
-7. Garder #7 (déploiement API) et #8 (paiement PSP) différées jusqu’à décision explicite et levée de leurs prérequis.
+```text
+src/           → Composants React, hooks, lib (clients HTTP, shims), data, types (shims → packages/contracts)
+server/        → Express API : routes/, carteGrise/, partnerNetwork/, workshopDiscovery/,
+                 persistence/, services/, middleware/, security.ts
+packages/      → contracts/ : types/, moteurs domaine purs, compliance, openapi.json
+tests/         → *.test.ts (23 suites, glob CI) + e2e/ (helpers CDP manuels)
+scripts/       → check-* (guardrails lint) + utilitaires (optimize-images, screenshot)
+docs/          → Index complet : docs/README.md
+```
 
-**Run CI à valider :** [52608199347](https://github.com/redaHamioui/blakty-poc/actions/runs/52608199347).
+Dépendances autorisées : `src` → `packages/contracts` ; `server` → `packages/contracts` ; ni `src` → `server`, ni `contracts` → `src`/`server`. Vérifié par `npm run check:boundaries`.
+
+## Prochaines étapes prioritaires (MVP)
+
+Les issues ci-dessous sont bloquantes pour tout passage en production réelle :
+
+1. **Persistance PostgreSQL** — remplacer `.blakty-data/store.json` et `localStorage` par une base gérée (Neon / Supabase Free). Bloque le partage commandes storefront ↔ admin.
+2. **Stockage KYC chiffré** — migrer `.blakty-data/kyc-vault/` vers un object store privé (R2 / S3) avec chiffrement côté serveur avant toute collecte réelle de CNI/carte grise.
+3. **CNDP / Loi n° 09-08** — déposer la déclaration F211 et obtenir le numéro d'autorisation avant d'activer la collecte PII. Voir [`docs/regulatory/OPEN_REGULATORY_QUESTIONS.md`](./regulatory/OPEN_REGULATORY_QUESTIONS.md).
+4. **Passerelle de paiement** — intégrer CMI ou PayZone (voir [`docs/POC_TO_MVP_GATES.md`](./POC_TO_MVP_GATES.md) §Commerce).
+5. **OCR carte grise** — remplacer l'extraction heuristique par un service OCR réel (Azure Form Recognizer ou équivalent).
+6. **Déploiement Cloudflare** — voir [`docs/ops/CLOUDFLARE_PREP.md`](./ops/CLOUDFLARE_PREP.md) et [`docs/GITHUB_TO_CLOUDFLARE_RUNBOOK.md`](./GITHUB_TO_CLOUDFLARE_RUNBOOK.md).

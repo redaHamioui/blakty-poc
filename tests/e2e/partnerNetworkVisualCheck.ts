@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import express from 'express';
-import { createBlaktyApp } from '../server/createApp.ts';
+import { createBlaktyApp } from '../../server/createApp.ts';
 
 const DIST_DIR = path.join(process.cwd(), 'dist');
 const SCREENSHOT_DIR = path.join(process.cwd(), 'docs', 'quality', 'screenshots');

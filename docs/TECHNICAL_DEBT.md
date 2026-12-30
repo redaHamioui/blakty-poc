@@ -1,13 +1,15 @@
 # Technical Debt Register (TODO / FIXME)
 
-Consolidated inventory of all `TODO` and `FIXME` occurrences across `src/`, `server/`, `packages/`, and `tests/` (Phase 2 — T7). No source files were modified.
+Consolidated inventory of all `TODO` and `FIXME` occurrences across `src/`, `server/`, `packages/`, and `tests/` (Phase 2 — T7). No source files were modified at that time.
 
-Total occurrences: **57**
+> **Note:** Line numbers marked `[VERIFY]` were recorded against the pre-Phase-3/4 sources. `AdminSettingsPage.tsx` was split into `admin/sections/` in Phase 4; exact line numbers in the shell file and its sections will differ. All occurrences remain present — only their locations have shifted.
+
+Total occurrences at Phase 2 baseline: **57**
 
 | Location | Comment / Context | Proposal |
 | --- | --- | --- |
-| `src/components/admin/AdminSettingsPage.tsx:959` | `placeholder="RETENTION_KYC_DAYS (TODO_LEGAL)"` | defer — blocked on legal/CNDP ruling |
-| `src/components/admin/AdminSettingsPage.tsx:974` | `TODO_LEGAL : définir RETENTION_KYC_DAYS (7 à 365 j) après validation CNDP / Loi n° 09-08.` | defer — blocked on legal/CNDP ruling |
+| `src/components/admin/sections/SettingsSection.tsx` `[VERIFY line]` | `placeholder="RETENTION_KYC_DAYS (TODO_LEGAL)"` | defer — blocked on legal/CNDP ruling |
+| `src/components/admin/sections/SettingsSection.tsx` `[VERIFY line]` | `TODO_LEGAL : définir RETENTION_KYC_DAYS (7 à 365 j) après validation CNDP / Loi n° 09-08.` | defer — blocked on legal/CNDP ruling |
 | `server/security.ts:89` | `legalStatus: 'configured' \| 'TODO_LEGAL';` | defer — blocked on legal/CNDP ruling |
 | `server/security.ts:101` | `return { days: parsed, source: 'env', legalStatus: 'TODO_LEGAL' };` | defer — blocked on legal/CNDP ruling |
 | `server/security.ts:105` | `'TODO_LEGAL: RETENTION_KYC_DAYS est obligatoire en production (aucune valeur par défaut implicite tant que la durée légale CNDP n’est pas tr` | defer — blocked on legal/CNDP ruling |

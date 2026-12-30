@@ -6,9 +6,9 @@
 > It is **NOT cleared for live customer PII/KYC (carte grise / CNI), real monetary payments, or public commercial launch**.
 >
 > Specifically:
-> - The **customer storefront** (`src/App.tsx`, `src/components/journey/*`, `src/components/TrackingPortalSection.tsx`) still reads/writes **`localStorage` only** and is **disconnected** from the Express backend API (`/api/*`).
+> - The **customer storefront** (`src/App.tsx`, `src/components/journey/*`) dual-writes new orders to both `POST /api/orders` and browser `localStorage`, but order tracking (`TrackingPortalSection.tsx`) still falls back to `localStorage` when the API is unreachable. The storefront and admin do not share a database.
 > - The **admin console** (`/admin/settings`, `src/components/admin/*`) persists to a **local single-process JSON file** (`.blakty-data/store.json`) and a **local filesystem folder** (`.blakty-data/kyc-vault/`), not a managed database or encrypted private object store.
-> - **Online card payment**, **server OCR**, **automated WhatsApp sending**, **antivirus scanning**, **rate limiting**, **CNDP filings (Loi n° 09-08)**, and **several Moroccan regulatory annexes** are `UNVERIFIED / TODO`.
+> - **Online card payment**, **server OCR**, **automated WhatsApp sending**, **antivirus scanning**, **CNDP filings (Loi n° 09-08)**, and **several Moroccan regulatory annexes** are `UNVERIFIED / TODO`.
 > - **Regulatory caution:** BLAKTY is an independent private workshop concept, **not** an official NARSA or government portal. Details referenced under *Arrêté n° 640.26* (BO n° 7531), special plates (W18, collection, remorque), and prefecture codes flagged with `*` must be formally confirmed against primary official texts before production use.
 
 ---
@@ -23,7 +23,7 @@
 | [`docs/UX_UI_AUDIT.md`](docs/UX_UI_AUDIT.md) | Mobile-first audit (320px–1440px), RTL/Arabic legibility, zero-blue design token discipline, cognitive load, KYC UX, and LCP/bundle bottlenecks |
 | [`docs/MVP_REFINEMENT_BACKLOG.md`](docs/MVP_REFINEMENT_BACKLOG.md) | Prioritized P0 (launch blockers) / P1 (high-leverage polish) / P2 (post-MVP) backlog with acceptance criteria & effort |
 | [`docs/mvp/POC_TO_MVP_GAP_ANALYSIS.md`](docs/mvp/POC_TO_MVP_GAP_ANALYSIS.md) | Gap analysis POC → MVP : architecture, sécurité, data, conformité, tests |
-| [`docs/mvp/MVP_SCOPE.md`](docs/mvp/MVP_SCOPE.md) | Périmètre MVP, critères d’acceptation et KPIs |
+| [`docs/mvp/MVP_SCOPE.md`](docs/mvp/MVP_SCOPE.md) | Périmètre MVP, critères d'acceptation et KPIs |
 | [`docs/mvp/ROADMAP.md`](docs/mvp/ROADMAP.md) | Feuille de route M0 → M4 avec dépendances |
 | [`docs/ops/CLOUDFLARE_PREP.md`](docs/ops/CLOUDFLARE_PREP.md) | Architecture cible Cloudflare, secrets, CORS, rollback et checklist |
 | [`docs/business/THREE_ENGINES_AND_GUARDRAILS.md`](docs/business/THREE_ENGINES_AND_GUARDRAILS.md) | Structuration Blakty Commerce, Business et Services et garde-fous NARSA/CNDP/catalogue |
@@ -39,9 +39,9 @@ Prior AI Studio working reports have been archived under [`docs/archive/`](docs/
 BLAKTY started as a rapid prototype built with vibe coding in Google AI Studio. The POC is now being refactored incrementally toward a maintainable MVP foundation; it is still **not production-ready**.
 
 - API/frontend ownership is documented and guarded through `packages/contracts` and `npm run check:boundaries`.
-- OpenAPI 3.1 documents all **68 backend method/path operations**; `npm run check:openapi` checks route parity, references, and standard error responses. Swagger UI is local-only and disabled in production.
+- OpenAPI 3.1 documents **72 operations across 68 paths**; `npm run check:openapi` checks route parity, references, and standard error responses. Swagger UI is local-only and disabled in production.
 - NARSA is not accessed without authorization. CNDP / Loi n° 09-08 obligations and regulatory references still require formal validation; do not use real customer PII/KYC.
-- Verified at technical baseline `4596616` / Phase 2 cleanup: **78 tests pass** and the frontend/server build succeeds.
+- Current state (Phases 1–4 complete, `dev` branch): **92 tests pass** and the frontend/server build succeeds with all JS chunks under 500 kB.
 
 Run the local review checks:
 
@@ -70,9 +70,9 @@ For heavier Node workloads such as PDF/CSV processing, evaluate a Node/container
 | Styling | Tailwind CSS v4 | `tailwindcss` `^4.3.3`, `@tailwindcss/vite` `^4.3.3` (BLAKTY burgundy/ivory/sand/charcoal/olive palette — **no blue in UI**) |
 | Icons | Lucide React | `lucide-react` `^0.546.0` |
 | Dev/POC Backend | Express | `express` `^4.21.2`, `dotenv` `^17.2.3`, `tsx` `^4.21.0` |
-| Persistence (POC) | Browser `localStorage` (storefront) + local JSON file `.blakty-data/store.json` (admin API) | **No database driver or ORM installed** |
-| Tests | Node native test runner via `tsx --test` + custom CDP/Chromium scripts | `tests/*.test.ts`, `tests/*.mjs` |
-| Lockfile | `bun.lock` present | **No `package-lock.json` present** (`UNVERIFIED / TODO` lockfile standardization) |
+| Persistence (POC) | Browser `localStorage` fallback (storefront) + local JSON file `.blakty-data/store.json` (admin API) | **No database driver or ORM installed** |
+| Tests | Node native test runner via `tsx --test` + CDP/Chromium acceptance helpers | `tests/*.test.ts` (runner), `tests/e2e/` (manual) |
+| Lockfile | `bun.lock` present | **No `package-lock.json` present** |
 
 ---
 
@@ -82,32 +82,44 @@ For heavier Node workloads such as PDF/CSV processing, evaluate a Node/container
 .
 ├── server.ts                         # Express entry point (mounts Vite middleware in dev, dist/ in prod)
 ├── server/
-│   └── createApp.ts                  # 1,474-line modular Express API (auth, pricing, orders, KYC vault, exports)
+│   ├── createApp.ts                  # Thin composer: wires all domain routers and middleware
+│   ├── routes/                       # admin, auth, docs, errors, health, openapiDocs, orders
+│   ├── carteGrise/                   # Carte-grise upload/review router, service, middleware
+│   ├── partnerNetwork/               # Partner network router, service, repository, middleware
+│   ├── workshopDiscovery/            # Workshop discovery router (Google Places + pilot data)
+│   ├── persistence/                  # Repository abstraction (types, jsonFileAdapter, index)
+│   ├── services/                     # storeService — composes repositories for createApp
+│   ├── middleware/                   # securityMiddleware, errors (AppError + handler)
+│   ├── security.ts                   # Shared: logger (pino), JWT, scrypt, SSRF guard, LRU cache
+│   └── migrations/                   # 001_partner_network.sql (unwired DDL)
 ├── src/
-│   ├── main.tsx                      # React root mount (no ErrorBoundary)
+│   ├── main.tsx                      # React root mount — ErrorBoundary wraps App; global error telemetry
 │   ├── index.css                     # Tailwind v4 @theme tokens (strict NO-BLUE palette)
-│   ├── App.tsx                       # Shell, routing (pushState /admin), storefront localStorage state
-│   ├── assets/images/                # 14 JPEGs (9.8 MB uncompressed total)
+│   ├── App.tsx                       # Shell, pushState routing, storefront state + dual-write to /api/orders
+│   ├── assets/images/                # 14 images (hero, materials, e-shop products)
 │   ├── components/
-│   │   ├── admin/                    # ACTIVE API-backed admin (/admin/settings): AdminAuthGate, AdminSettingsPage, AdminOrderOpsPanel
-│   │   ├── journey/                  # ACTIVE guided flow: StepUnifiedConfigurator, GuidedOrderJourney, StepVehicle, StepEligibility, StepCheckout
-│   │   ├── MoroccoInteractiveMap.tsx # Single authoritative 12-region SVG map (geoBoundaries ADM1)
+│   │   ├── admin/                    # API-backed admin: AdminAuthGate, AdminSettingsPage + sections/, panels
+│   │   ├── journey/                  # Guided order flow: StepUnifiedConfigurator, StepVehicle + vehicle/, StepEligibility, StepCheckout
+│   │   ├── carteGrise/               # CarteGriseWizard and Steps 1–5
+│   │   ├── network/                  # Partner network UI: FindEngraverPage, PartnerPortalPage, PartnerOnboardingForm
+│   │   ├── map/                      # MoroccoInteractiveMap sub-components: MapCanvas, RegionHover, RegionPanel, mapData
+│   │   ├── layout/                   # SecondaryHeader
+│   │   ├── ui/                       # Shared primitives: ErrorState, Picture, Skeleton
+│   │   ├── ErrorBoundary.tsx         # Branded fallback; reports to /api/errors in production
+│   │   ├── MoroccoInteractiveMap.tsx # Coordinator — composes map/ sub-components
 │   │   ├── PlateSvgRenderer.tsx      # Deterministic SVG renderer (520×110, 300×210, 180×200 mm)
-│   │   ├── EshopSection.tsx          # Accessories catalogue
-│   │   ├── CartDrawer.tsx            # Cart drawer
-│   │   ├── TrackingPortalSection.tsx # Order tracking & client portal (localStorage-only)
-│   │   ├── HeaderModals.tsx          # B2B & contact modals
-│   │   ├── InfoLegalModal.tsx        # Regulatory/FAQ/legal modal
-│   │   ├── BlaktyFooter.tsx          # Footer with admin entry link
-│   │   └── *.tsx                     # 13 UNUSED/LEGACY components (AdminDashboard, CheckoutFunnel, PlateConfigurator, etc.)
-│   ├── data/                         # Morocco regions, geo paths, regulatory specs, legacy pricingConfig, eligibilityRules
-│   ├── lib/                          # adminApiClient, pricingEngine, orderWorkflow, documentWorkflow, eligibilityEngine, payments, vehicleDocumentParser
-│   └── types/                        # Parallel schemas: order.ts (storefront) & adminPlatform.ts (server/admin)
-├── tests/                            # 5 unit/integration test suites + 4 headless Chromium visual/acceptance scripts
-├── docs/                             # New CTO/architect transition docs + legacy docs/quality/ reports & screenshots
-├── metadata.json                     # AI Studio metadata (still contains placeholder name & unused Gemini capability flag)
-├── vite.config.ts                    # Vite config (copies raw src/assets into dist/src/assets on build)
-├── tsconfig.json                     # TypeScript config (bundler resolution, allowImportingTsExtensions, noEmit)
+│   │   ├── EshopSection.tsx          # Accessories catalogue (lazy-loaded)
+│   │   ├── TrackingPortalSection.tsx # Order tracking portal (API-first with localStorage fallback)
+│   │   └── …                         # BlaktyFooter, HeaderModals, InfoLegalModal, CartDrawer, BrandToast, BlaktyLogos; plus legacy-unused PlateConfigurator, ComponentShowcase, ClientTrustPreview
+│   ├── data/                         # Morocco regions, geo paths, regulatory data, eligibilityRules; pricingConfig re-exports from packages/contracts
+│   ├── lib/                          # adminApiClient, api/{client,orders}, carteGriseApiClient, partnerApiClient; shim re-exports for pricingEngine, orderWorkflow, etc.
+│   └── types/                        # Thin re-export shims → packages/contracts/types/*
+├── packages/contracts/               # Shared pure domain: types/, pricingEngine, orderWorkflow, carteGriseWorkflow, compliance, partnerNetworkEngine, placesService, moroccoRegions, http, openapi.json
+├── tests/
+│   ├── *.test.ts                     # 23 unit/integration test files (picked up by tsx --test glob)
+│   └── e2e/                          # Manual CDP/Chromium acceptance helpers (not in CI glob)
+├── scripts/                          # check-architecture-boundaries, check-openapi, check-suppressions, check-docs; optimize-images, screenshot
+├── docs/                             # Architecture, MVP, ops, regulatory, phase logs — see docs/README.md
 └── .env.example                      # Env var template (no secrets)
 ```
 
@@ -115,7 +127,7 @@ For heavier Node workloads such as PDF/CSV processing, evaluate a Node/container
 
 ## Local Setup
 
-> **Requires:** Node.js 20+ (or Bun matching `bun.lock`) and `tsx` (included in `devDependencies`).
+> **Requires:** Node.js ≥ 20 (`.nvmrc` pins 22) and Bun ≥ 1.1 (see `CONTRIBUTING.md` for full prerequisites).
 
 1. Install dependencies using the committed Bun lockfile:
    ```bash
@@ -155,8 +167,8 @@ For heavier Node workloads such as PDF/CSV processing, evaluate a Node/container
 | `CORS_ORIGINS` | `server/createApp.ts` | Optional | Present | Comma-separated allowlist (empty = same-origin) |
 | `WEBHOOK_ALLOWLIST_HOSTS` | `server/security.ts` | Optional | Present | Optional SSRF hostname allowlist |
 | `RETENTION_KYC_DAYS` | `server/security.ts` | **Yes (fail-fast)** | Present | `TODO_LEGAL` (integer `7..365`, pending CNDP ruling) |
-| `DATABASE_URL` | Target Phase 2 | Not wired yet | Present | Reserved for PostgreSQL migration (`AUD-01`) |
-| `GOOGLE_MAPS_API_KEY` | `server/workshopDiscoveryRoutes.ts` | Required for `/discover` | Present | Server-side Places key; returns `500` if unset |
+| `DATABASE_URL` | — | Not wired | Present | Reserved for future PostgreSQL migration |
+| `GOOGLE_MAPS_API_KEY` | `server/workshopDiscovery/router.ts` | Required for `/discover` | Present | Server-side Places key; returns `500` if unset |
 | `VITE_GOOGLE_MAPS_API_KEY` | Client map component | Optional | Present | Browser-restricted Maps JS key |
 | `VITE_GOOGLE_MAPS_MAP_ID` | Client map component | Optional (`DEMO_MAP_ID`) | Present | Cloud-styled Map ID |
 | `GEMINI_API_KEY` | **Unused** | No | Present (legacy note) | `@google/genai` removed (`S0-08`) |
@@ -170,16 +182,18 @@ For heavier Node workloads such as PDF/CSV processing, evaluate a Node/container
 | --- | --- | --- |
 | `npm run dev` | `tsx server.ts` | Working — serves Express `/api/*` + Vite SPA middleware on port 3000 |
 | `npm run build:server` | `esbuild server.ts --bundle --platform=node --format=esm --packages=external --outfile=dist-server/server.js` | Bundles Express server for production Node runtime |
-| `npm run build` | `vite build && npm run build:server` | Builds frontend (`dist/`) and backend (`dist-server/server.js`) |
+| `npm run build` | `vite build && npm run build:server` | Builds frontend (`dist/`) and backend (`dist-server/server.js`); all JS chunks < 500 kB |
 | `npm run start` | `node dist-server/server.js` | Production entrypoint (requires prior `npm run build`) |
-| `npm run lint` | boundaries + OpenAPI check + `tsc --noEmit` | Architecture, HTTP route coverage, and TypeScript checks |
+| `npm run lint` | boundaries + OpenAPI + suppressions + docs + `tsc --noEmit` + ESLint | Architecture, HTTP route coverage, TypeScript, and guardrail checks |
 | `npm run check:boundaries` | `node scripts/check-architecture-boundaries.mjs` | API/frontend/contracts import guard |
 | `npm run check:openapi` | `node scripts/check-openapi.mjs` | Validates OpenAPI 3.1 references and exact method/path coverage against `server/**` |
-| `npm test` | `tsx --test tests/*.test.ts` | Unit and Express HTTP integration tests |
+| `npm test` | `tsx --test tests/*.test.ts` | 23 unit and Express HTTP integration test suites |
+| `npm run test:coverage` | `node --import tsx --experimental-test-coverage …` | Coverage with thresholds (84% lines / 67% branches / 80% functions) |
 | `npm run preview` | `vite preview` | Static frontend only (no `/api/*` proxy) |
 | `npm run clean` | `rm -rf dist dist-server server.js` | Utility cleanup |
 
 Run automated unit + Express HTTP integration tests:
+
 ```bash
 npm test
 ```
@@ -189,6 +203,7 @@ The Swagger UI and raw OpenAPI document are mounted only when `NODE_ENV` is not
 served by the local API and has no external runtime dependency.
 
 Run headless Chromium acceptance checks (requires Chromium/Playwright binary installed locally and prior `npm run build`):
+
 ```bash
 node tests/e2e/flagshipMapAcceptance.mjs
 npx tsx tests/e2e/adminSettingsVisualCheck.ts
@@ -198,20 +213,21 @@ npx tsx tests/e2e/adminSettingsVisualCheck.ts
 
 ## Known Critical Limitations (Summary)
 
-1. **Split-brain persistence:** Storefront checkout & tracking use `localStorage`; admin uses `.blakty-data/store.json`. They do not share orders or pricing.
-2. **Dual pricing engines, dual workflows, dual order schemas:** `src/data/pricingConfig.ts` vs `src/lib/pricingEngine.ts`; `src/lib/documentWorkflow.ts` vs `src/lib/orderWorkflow.ts`; `src/types/order.ts` vs `src/types/adminPlatform.ts`.
-3. **No real database, object store, or backups:** Synchronous `fs.writeFileSync` and local disk vault cannot run safely on Cloudflare Workers/Pages or multi-instance containers.
-4. **No live payment gateway, OCR, antivirus, rate limiting, or automated WhatsApp webhook:** All are `UNVERIFIED / TODO`.
-5. **Broken `npm run start`:** Raw TypeScript entrypoint requires bundling/compiling before production execution.
-6. **12 MB build / 1.1 MB JS bundle:** No route-level code splitting and 9.8 MB of uncompressed JPEGs duplicated by `vite.config.ts`.
+1. **Split-brain persistence:** Storefront and admin do not share a database. Orders are dual-written to `POST /api/orders` and `localStorage`, but the admin `.blakty-data/store.json` and storefront state remain separate until a real database is wired.
+2. **No real database or encrypted object store:** The JSON-file persistence layer cannot run safely on Cloudflare Workers/Pages or multi-instance containers. See [`docs/POC_TO_MVP_GATES.md`](docs/POC_TO_MVP_GATES.md).
+3. **No live payment gateway, server OCR, antivirus, or automated WhatsApp webhook:** All are `UNVERIFIED / TODO`.
+4. **CNDP / Loi n° 09-08 not filed:** Real customer CNI / carte-grise data must not be collected until CNDP registration is complete and the KYC vault is on encrypted private object storage.
+5. **Local JSON persistence only:** `.blakty-data/store.json` is a single-process file; not safe for concurrent writes or horizontal scaling.
 
 ---
 
 ## Documentation Index
 
-- [`docs/POC_AUDIT_AND_ARCHITECTURE.md`](docs/POC_AUDIT_AND_ARCHITECTURE.md) — Forensic architecture audit & technical debt
+- [`docs/README.md`](docs/README.md) — Full documentation index
+- [`CONTRIBUTING.md`](CONTRIBUTING.md) — Setup, test/lint commands, PR checklist
 - [`docs/architecture/API_FRONTEND_BOUNDARIES.md`](docs/architecture/API_FRONTEND_BOUNDARIES.md) — API / frontend / contracts dependency rules
-- [`docs/LOCAL_DEV_HANDOFF.md`](docs/LOCAL_DEV_HANDOFF.md) — Local setup & next steps
+- [`docs/POC_AUDIT_AND_ARCHITECTURE.md`](docs/POC_AUDIT_AND_ARCHITECTURE.md) — Forensic architecture audit & technical debt
+- [`docs/LOCAL_DEV_HANDOFF.md`](docs/LOCAL_DEV_HANDOFF.md) — Local setup & current state
 - [`docs/ops/CLOUDFLARE_PREP.md`](docs/ops/CLOUDFLARE_PREP.md) — Target Cloudflare architecture & checklist
 - [`docs/privacy/KYC_RETENTION.md`](docs/privacy/KYC_RETENTION.md) — KYC retention & CNDP tracking (`TODO_LEGAL`)
 - [`packages/contracts/README.md`](packages/contracts/README.md) — Shared contracts & OpenAPI 3.1 boundary

@@ -29,6 +29,13 @@
 - [Phase 3 Changes](./phases/PHASE_3_CHANGES.md) · [Phase 3 Manual Tests](./phases/PHASE_3_MANUAL_TESTS.md)
 - [Phase 4 Changes](./phases/PHASE_4_CHANGES.md) · [Phase 4 Manual Tests](./phases/PHASE_4_MANUAL_TESTS.md)
 
+## Architecture Decision Records
+
+- [ADR Index](./adr/README.md) — Structural decisions from the Phase 1–4 refactor
+  - [ADR-001](./adr/ADR-001-contracts-boundary.md) — Shared domain logic in `packages/contracts`
+  - [ADR-002](./adr/ADR-002-server-domain-layout.md) — `server/` domain sub-folders
+  - [ADR-003](./adr/ADR-003-test-glob-flat.md) — Flat test glob; `tests/e2e/` for manual helpers
+
 ## Archived
 
 - [`docs/archive/`](./archive/) — Earlier root audit, benchmark, roadmap, and test reports preserved with archive headers
