@@ -3,7 +3,7 @@ import http from 'node:http';
 import test from 'node:test';
 import express from 'express';
 import { createBlaktyApp } from '../server/createApp.ts';
-import { mountWorkshopDiscoveryRoutes } from '../server/workshopDiscoveryRoutes.ts';
+import { mountWorkshopDiscoveryRoutes } from '../server/workshopDiscovery/router.ts';
 import { MOCK_PILOT_PARTNERS } from '../src/lib/partnerNetworkEngine.ts';
 import type { PartnerRecord } from '../src/types/partnerNetwork.ts';
 import type { WorkshopSearchResponse } from '../src/types/workshopListing.ts';

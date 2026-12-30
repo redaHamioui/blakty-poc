@@ -16,7 +16,7 @@ import { mountClientErrorsRoute } from './routes/errors.ts';
 import { mountHealthRoutes } from './routes/health.ts';
 import { mountOrdersRoutes } from './routes/orders.ts';
 import { createStoreContext, type BlaktyServerOptions } from './services/storeService.ts';
-import { mountWorkshopDiscoveryRoutes } from './workshopDiscoveryRoutes.ts';
+import { mountWorkshopDiscoveryRoutes } from './workshopDiscovery/router.ts';
 
 export type { BlaktyServerOptions, ServerStore } from './services/storeService.ts';
 

@@ -6,7 +6,7 @@ import cors from "cors";
 import express, { type Express, type NextFunction, type Request, type Response } from "express";
 import { rateLimit } from "express-rate-limit";
 import helmet from "helmet";
-import { appErrorHandler } from "../errors.ts";
+import { appErrorHandler } from "./errors.ts";
 import { logger } from "../security.ts";
 import type { AdminRole } from "../../packages/contracts/types/adminPlatform.ts";
 import type { StoreContext } from "../services/storeService.ts";

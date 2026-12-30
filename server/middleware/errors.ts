@@ -2,7 +2,7 @@
  * Standardized server AppError class and Express error-handler middleware.
  */
 import type { NextFunction, Request, Response } from 'express';
-import { logger } from './security.ts';
+import { logger } from '../security.ts';
 
 export class AppError extends Error {
   readonly status: number;
