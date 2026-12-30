@@ -1,6 +1,6 @@
 import type { Express, Request, Response } from 'express';
 
-const openApiUrl = new URL('../packages/contracts/openapi.json', import.meta.url);
+const openApiUrl = new URL('../../packages/contracts/openapi.json', import.meta.url);
 
 export function mountOpenApiDocs(app: Express, enabled: boolean) {
   if (!enabled) return;
