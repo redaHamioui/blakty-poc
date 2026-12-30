@@ -12,7 +12,7 @@ routers (`workshopDiscoveryRoutes.ts`, `errors.ts`, `openapiDocs.ts`).
 
 Domain routers, services, and repositories are grouped by business domain:
 
-```
+```text
 server/carteGrise/      router.ts, service.ts, middleware.ts
 server/partnerNetwork/  router.ts, service.ts, repository.ts, middleware.ts
 server/workshopDiscovery/ router.ts

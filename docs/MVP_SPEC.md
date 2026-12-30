@@ -170,7 +170,7 @@ MFA is absent for `admin` and `operator_kyc` roles.
 
 ### 4.1 Target data flow (MVP)
 
-```
+```text
 Customer browser
   └─ POST /api/orders (Idempotency-Key required)
        └─ server/routes/orders.ts
